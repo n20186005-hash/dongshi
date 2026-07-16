@@ -1,0 +1,29 @@
+{
+  "name": "dongshi-org",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "dev:cloudflare": "npm run build && wrangler pages dev dist",
+    "build": "npm run og:generate && astro build",
+    "check": "astro check",
+    "og:generate": "node scripts/generate-og-images.mjs",
+    "preview": "astro preview",
+    "typegen:worker": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.1",
+    "@tailwindcss/vite": "^4.1.11",
+    "astro": "^5.12.0",
+    "tailwindcss": "^4.1.11"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@cloudflare/workers-types": "^5.20260716.1",
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.3",
+    "wrangler": "^4.111.0"
+  }
+}
