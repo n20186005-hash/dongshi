@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  /* 品牌色彩（doc.md 七、視覺設計） */
+  --color-harbor: #176b87; /* 海港藍 */
+  --color-deepsea: #164b60; /* 深海藍 */
+  --color-sunset: #f08a4b; /* 夕陽橘 */
+  --color-shell: #f4ebdd; /* 蚵殼米白 */
+  --color-wood: #7a5c45; /* 木棧道棕 */
+  --color-grass: #6d8063; /* 草地綠 */
+  --color-alert: #c94c4c; /* 警示紅 */
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC",
+    "Noto Sans TC", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}

@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+const areas: [string, string, string][] = [
+  ['戶外園區', '原則上可進入', '碼頭戶外空間沒有固定開放時間限制，夜間照明與人潮較少，請注意安全。'],
+  ['海邊木棧道', '依現場安全與維護公告', '強風、大浪或維護施工時可能封閉部分路段。'],
+  ['親水／水舞區', '平日 10:00–17:00、假日 09:00–17:00', '嘉義縣文化觀光局公布時段，可能依天氣機動調整；今日狀況見頂部狀態列。'],
+  ['沖洗與更衣', '依設施開放狀況', '通常配合親水區時段開放。'],
+  ['商店', '各店家自行營業', '平日部分店家不營業，想吃海鮮建議假日或先電話確認。'],
+  ['活動區', '依活動公告', '東石海之夏等大型活動期間另有時程與管制。'],
+  ['漁獲市場', '作業時間可能變動', '漁市作業依漁船進港時間而定。'],
+];
+---
+
+<Base
+  title="東石漁人碼頭開放時間：園區、水舞區、商店與設施狀況"
+  description="東石漁人碼頭戶外園區原則上可自由進入；親水／水舞區平日10:00–17:00、假日09:00–17:00並依天候調整。"
+  path="/opening-hours/"
+>
+  <PageHeader
+    title="開放時間與設施狀況"
+    subtitle="「碼頭全天可進入」和「親水設施開放時間」是兩件事，這頁把它們分開講清楚。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="overflow-x-auto rounded-xl bg-white shadow">
+      <table class="w-full min-w-[36rem] text-sm">
+        <thead class="bg-deepsea text-left text-shell">
+          <tr>
+            <th class="px-4 py-3">區域</th>
+            <th class="px-4 py-3">開放方式</th>
+            <th class="px-4 py-3">說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            areas.map(([area, hours, note]) => (
+              <tr class="border-b border-shell align-top last:border-0">
+                <th class="w-32 px-4 py-3 text-left font-semibold">{area}</th>
+                <td class="w-64 px-4 py-3 text-deepsea/90">{hours}</td>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/70">{note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="mt-4 text-xs text-deepsea/60">
+      水舞區時段依嘉義縣文化觀光局公告；如遇天候不佳、水質維護或活動，現場公告優先。
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold">最常見的三個誤會</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>「網路說 24 小時開放」：</strong>指的是戶外園區可進入，不代表戲水區、商店或廁所整天開放。
+      </li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>「水舞區一定有水」：</strong>時段內也可能因天候或維護暫停，出發前看
+        <a href="/today/" class="font-semibold text-harbor hover:underline">今日狀況</a>。
+      </li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>「平日去也熱鬧」：</strong>平日店家營業較少、園區安靜，適合散步；想吃海鮮與逛市集請選假日。
+      </li>
+    </ul>
+  </section>
+</Base>

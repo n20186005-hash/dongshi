@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Figure from '../components/Figure.astro';
+import { PHOTOS } from '../data/site';
+
+// 嘉義東石地區各月中旬日落約略時間；今日精確值由氣象 API 自動取得。
+const monthly: [string, string][] = [
+  ['1月', '約 17:35'],
+  ['2月', '約 17:55'],
+  ['3月', '約 18:10'],
+  ['4月', '約 18:25'],
+  ['5月', '約 18:40'],
+  ['6月', '約 18:50'],
+  ['7月', '約 18:50'],
+  ['8月', '約 18:35'],
+  ['9月', '約 18:05'],
+  ['10月', '約 17:35'],
+  ['11月', '約 17:15'],
+  ['12月', '約 17:15'],
+];
+---
+
+<Base
+  title="東石漁人碼頭夕陽攻略：日落時間、最佳位置與抵達時間"
+  description="東石漁人碼頭是嘉義西海岸看夕陽的代表景點。各月日落時間、最佳觀賞位置（木棧道與觀景平台）、建議抵達時間與拍照建議整理。"
+  path="/sunset/"
+>
+  <PageHeader
+    title="東石漁人碼頭夕陽攻略"
+    subtitle="西海岸日頭直接落進海裡，是整個園區最值得留到最後的畫面。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <Figure photo={PHOTOS.harborView} loading="eager" />
+      <div class="space-y-4">
+        <div class="rounded-xl bg-white p-5 shadow">
+          <h2 class="font-bold text-harbor">今天的日落</h2>
+          <p class="mt-2 text-sm leading-relaxed">
+            <strong data-weather-field="sunset">正在計算…</strong>（<span data-weather-updated>正在取得最新資料…</span>）。建議<strong>日落前 60–90 分鐘抵達</strong>：
+            先停好車、逛商店街，再走到木棧道與觀賞點，時間剛好。
+          </p>
+        </div>
+        <div class="rounded-xl bg-white p-5 shadow">
+          <h2 class="font-bold text-harbor">最佳觀賞位置</h2>
+          <ul class="mt-2 space-y-1.5 text-sm leading-relaxed">
+            <li>・海邊木棧道西側：視野最開闊，前景有蚵棚。</li>
+            <li>・觀景平台：高一層的視角，適合拍全景。</li>
+            <li>・漁港碼頭邊：夕陽＋漁船剪影，最有漁港味。</li>
+          </ul>
+          <p class="mt-2 text-xs text-deepsea/60">位置見 <a href="/map/" class="underline">園區地圖</a> 標記 11–13。</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold">各月日落時間（參考）</h2>
+    <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+      {
+        monthly.map(([m, t]) => (
+          <div class="rounded-lg bg-white p-3 text-center shadow-sm">
+            <p class="text-sm font-bold text-harbor">{m}</p>
+            <p class="mt-1 text-sm">{t}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-3 text-xs text-deepsea/60">
+      月表為各月中旬約略值，僅供行程規劃；上方「今天的日落」會依日期與東石座標每日自動更新。
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold">拍照建議</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>日落前 30 分鐘</strong>光線最柔，逆光拍人像記得開 HDR 或補光。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>日落後 15–25 分鐘</strong>是火燒雲與藍調時刻，別急著走。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">用蚵棚、漁船、木棧道欄杆當前景，比純海平面更有東石味。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">冬季海風強，手機容易晃，靠欄杆或用連拍。</li>
+    </ul>
+  </section>
+</Base>

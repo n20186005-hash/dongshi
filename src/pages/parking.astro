@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE, STATUS } from '../data/site';
+
+const lots: [string, string, string][] = [
+  ['汽車停車場', '彩霞大道園區入口旁', '假日傍晚（16:00 後）最壅塞，建議提早抵達或往外圍找路邊合法停車。'],
+  ['機車停車區', '園區入口周邊', '機車進出較彈性，活動日也相對好停。'],
+  ['大客車', '入口周邊指定區域', '團體出遊請先與司機確認下客點。'],
+];
+---
+
+<Base
+  title="東石漁人碼頭停車攻略：停車場入口、步行距離與活動日交通"
+  description="東石漁人碼頭停車場位置（彩霞大道420號入口）、機車停車區、假日壅塞時段、活動日交通管制與散場建議，附 Google Maps 導航。"
+  path="/parking/"
+>
+  <PageHeader
+    title="東石漁人碼頭停車攻略"
+    subtitle="停車是假日傍晚最大的變數，先看這頁再出發。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="flex flex-wrap items-center gap-3 rounded-xl bg-white p-5 shadow">
+      <div class="grow">
+        <p class="font-bold">園區入口：{SITE.address}</p>
+        <p class="mt-1 text-sm text-deepsea/70">
+          目前停車狀況：{STATUS.parking.state}；實際車位以現場為準。
+        </p>
+      </div>
+      <a
+        href={SITE.mapsUrl}
+        target="_blank"
+        rel="noopener"
+        class="rounded-lg bg-sunset px-5 py-2.5 font-semibold text-white shadow hover:opacity-90"
+        >開始導航</a
+      >
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold">停車位置</h2>
+    <div class="mt-4 overflow-x-auto rounded-xl bg-white shadow">
+      <table class="w-full min-w-[32rem] text-sm">
+        <thead class="bg-deepsea text-left text-shell">
+          <tr>
+            <th class="px-4 py-3">類型</th>
+            <th class="px-4 py-3">位置</th>
+            <th class="px-4 py-3">建議</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            lots.map(([type, loc, tip]) => (
+              <tr class="border-b border-shell align-top last:border-0">
+                <th class="w-32 px-4 py-3 text-left font-semibold">{type}</th>
+                <td class="w-56 px-4 py-3 text-deepsea/90">{loc}</td>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/70">{tip}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-deepsea/60">
+      公開圖資估算汽車停車場至親水區約 320 公尺、步行約 5 分鐘；尚未實走。
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold">什麼時候最難停</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>假日 16:00–18:30：</strong>玩水人潮還沒走、看夕陽人潮已經到，是全日高峰。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>東石海之夏等活動日：</strong>會有交通管制與接駁調整，依現場指揮，散場請多留 30–60 分鐘。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>平日：</strong>通常好停，適合帶幼兒的家庭。</li>
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold">活動日與散場建議</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm">活動日先看本站 <a href="/today/" class="font-semibold text-harbor hover:underline">今日狀況</a> 是否有管制公告。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">日落後 20 分鐘內離場可避開最大車流；或留到晚一點吃海鮮再走。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">導航離場建議設「168縣道」方向，跟著車流走比繞小路快。</li>
+    </ul>
+  </section>
+</Base>

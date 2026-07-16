@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Figure from '../components/Figure.astro';
+import { PHOTOS } from '../data/site';
+
+const checklist = [
+  '替換衣物與毛巾（大人小孩都要）',
+  '防曬乳、帽子、太陽眼鏡',
+  '防滑水鞋或涼鞋（地面曬過會燙）',
+  '飲用水與電解質飲料',
+  '玩沙工具（沙池）',
+  '防水袋裝手機與鑰匙',
+  '零錢或行動支付（沖洗、購物）',
+];
+---
+
+<Base
+  title="東石漁人碼頭戲水區：開放時間、沖洗設施與親子準備"
+  description="東石漁人碼頭親水區與水舞區開放時間（平日10:00–17:00、假日09:00–17:00）、今日開放狀況、沖洗更衣設施位置與帶小孩玩水的完整準備清單。"
+  path="/water-play/"
+>
+  <PageHeader
+    title="東石漁人碼頭戲水區"
+    subtitle="親水區、噴水區與沙池是整個園區最受親子歡迎的區域，這頁一次講清楚時間、狀況與準備。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <Figure photo={PHOTOS.waterFountain} loading="eager" />
+      <div class="space-y-4">
+        <div class="rounded-xl bg-white p-5 shadow">
+          <h2 class="font-bold text-harbor">開放時間</h2>
+          <p class="mt-2 text-sm leading-relaxed">
+            水舞區：平日 10:00–17:00、假日 09:00–17:00（嘉義縣文化觀光局公告），
+            可能依天氣機動調整。沙池與戶外空間依園區狀況開放。
+          </p>
+        </div>
+        <div class="rounded-xl bg-white p-5 shadow">
+          <h2 class="font-bold text-harbor">沖洗與更衣</h2>
+          <p class="mt-2 text-sm leading-relaxed">
+            園區設有沖洗設施與更衣空間，通常配合親水時段開放，位置見
+            <a href="/map/" class="font-semibold text-harbor hover:underline">園區地圖</a>。
+            假日午後人多，帶小孩建議 16:00 前先沖洗換裝，再散步看夕陽。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold">親子準備清單</h2>
+    <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+      {
+        checklist.map((item) => (
+          <li class="flex items-center gap-2 rounded-lg bg-white p-3 shadow-sm">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-sunset" />
+            {item}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold">安全提醒</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm">親水區是遊憩設施，不是游泳池；請全程陪同幼童，不要離開視線。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">夏季中午地面高溫，赤腳容易燙傷，請穿水鞋。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">海風強時體感變化快，起風後幫小孩擦乾身體、加件外套。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">木棧道與海堤外側請勿攀爬，漲潮與大浪時遠離消波塊。</li>
+    </ul>
+  </section>
+</Base>

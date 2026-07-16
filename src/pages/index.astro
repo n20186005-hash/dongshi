@@ -1,0 +1,320 @@
+---
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import { SITE, PHOTOS, STATUS } from '../data/site';
+
+const quickCards = [
+  {
+    href: '/opening-hours/',
+    title: '開放時間',
+    text: '戶外園區原則上可進入；親水／水舞區有固定時段並依天候調整。',
+  },
+  {
+    href: '/water-play/',
+    title: '戲水區',
+    text: '水舞區平日 10:00–17:00、假日 09:00–17:00（依官方公告機動調整）。',
+  },
+  {
+    href: '/parking/',
+    title: '停車場',
+    text: '彩霞大道入口設有汽車停車場與機車停車區，活動日可能交通管制。',
+  },
+  {
+    href: '/facilities/',
+    title: '廁所與沖洗',
+    text: '園區設有廁所、無障礙廁所與沖洗設施，戲水後可就近沖洗更衣。',
+  },
+  {
+    href: '/sunset/',
+    title: '夕陽時間',
+    text: '今日日落時間每日自動計算，建議日落前 60–90 分鐘抵達。',
+  },
+  {
+    href: '/transportation/',
+    title: '大眾運輸',
+    text: '可搭公車或自高鐵嘉義站轉乘前往，班次較少建議先查時刻。',
+  },
+];
+
+interface TodayRow {
+  label: string;
+  value: string;
+  weatherField?:
+    | 'summary'
+    | 'precipitationProbability'
+    | 'windSpeed'
+    | 'uvIndex'
+    | 'sunset';
+}
+
+const todayRows: TodayRow[] = [
+  { label: '天氣', value: '正在取得最新天氣…', weatherField: 'summary' },
+  { label: '降雨機率', value: '正在取得最新天氣…', weatherField: 'precipitationProbability' },
+  { label: '風速', value: '正在取得最新天氣…', weatherField: 'windSpeed' },
+  { label: '紫外線', value: '正在取得最新天氣…', weatherField: 'uvIndex' },
+  { label: '日落時間', value: '正在計算…', weatherField: 'sunset' },
+  { label: '建議抵達', value: '日落前 60–90 分鐘' },
+  { label: '活動', value: STATUS.event.state },
+  { label: '停車', value: STATUS.parking.state },
+];
+
+const routes = [
+  {
+    name: '60 分鐘快速路線',
+    desc: '時間不多也能走完重點。',
+    steps: ['入口', '商店街與蚵殼館', '愛心地標', '海邊木棧道', '觀景區', '返回停車場'],
+  },
+  {
+    name: '親子三小時路線',
+    desc: '帶小孩來玩水的完整動線。',
+    steps: ['停車', '戲水區', '沙池', '沖洗換衣', '草地休息', '木棧道散步'],
+  },
+  {
+    name: '夕陽路線',
+    desc: '看日頭落海的最佳安排。',
+    steps: [
+      '日落前 90 分鐘抵達',
+      '商店街拍照',
+      '漁港拍照',
+      '木棧道',
+      '夕陽觀賞點',
+      '日落後 20 分鐘離開',
+    ],
+  },
+];
+
+const gallery = [
+  PHOTOS.waterFountain,
+  PHOTOS.wharfView,
+  PHOTOS.oysterShellHall,
+  PHOTOS.loveLandmark,
+  PHOTOS.harborView,
+  PHOTOS.harborBoats,
+  PHOTOS.oysterFarm,
+  PHOTOS.pergola,
+  PHOTOS.lawn,
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: SITE.domain,
+    inLanguage: 'zh-Hant-TW',
+    description:
+      '東石漁人碼頭旅遊指南，整理今日狀況、戲水區開放時間、停車場、園區地圖、夕陽時間、交通、廁所與親子注意事項。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: '東石漁人碼頭導覽網站',
+    url: SITE.domain,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TouristAttraction',
+    name: '東石漁人碼頭',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '彩霞大道420號',
+      addressLocality: '東石鄉',
+      addressRegion: '嘉義縣',
+      addressCountry: 'TW',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: SITE.geo.lat,
+      longitude: SITE.geo.lng,
+    },
+    telephone: SITE.phone,
+    isAccessibleForFree: true,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首頁', item: SITE.domain },
+    ],
+  },
+];
+---
+
+<Base
+  title="東石漁人碼頭｜停車、玩水、夕陽、交通完整指南"
+  description="東石漁人碼頭旅遊指南，整理今日狀況、戲水區開放時間、停車場、園區地圖、夕陽時間、交通、廁所與親子注意事項。"
+  path="/"
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} slot="head" />
+
+  <!-- 首屏 -->
+  <section class="bg-harbor text-white">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:py-14 lg:grid-cols-2">
+      <div>
+        <h1 class="text-3xl font-bold sm:text-4xl">東石漁人碼頭完整攻略</h1>
+        <p class="mt-4 max-w-xl leading-relaxed text-white/90">
+          吹海風、親子戲水、走海邊木棧道、看西海岸夕陽。出發前先查好停車、天氣與設施狀況。
+        </p>
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:max-w-md">
+          <a
+            href="/today/"
+            class="rounded-lg bg-sunset px-4 py-2.5 text-center font-semibold shadow hover:opacity-90"
+            >查看今日狀況</a
+          >
+          <a
+            href="/parking/"
+            class="rounded-lg bg-white/15 px-4 py-2.5 text-center font-semibold ring-1 ring-white/30 hover:bg-white/25"
+            >停車場導航</a
+          >
+          <a
+            href="/water-play/"
+            class="rounded-lg bg-white/15 px-4 py-2.5 text-center font-semibold ring-1 ring-white/30 hover:bg-white/25"
+            >戲水區資訊</a
+          >
+          <a
+            href="/map/"
+            class="rounded-lg bg-white/15 px-4 py-2.5 text-center font-semibold ring-1 ring-white/30 hover:bg-white/25"
+            >開啟園區地圖</a
+          >
+        </div>
+      </div>
+      <Figure photo={PHOTOS.hero} loading="eager" class="bg-white/95" imgClass="aspect-[16/10] w-full object-cover" />
+    </div>
+  </section>
+
+  <!-- 今日適合去嗎 -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-2xl font-bold">今日適合去嗎</h2>
+    <p class="mt-2 text-sm text-deepsea/70">
+      <span data-weather-updated>正在取得最新天氣…</span>・資料來源：<a
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-harbor">Open-Meteo</a
+      >。設施狀態以官方與現場公告為準。
+    </p>
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div class="overflow-hidden rounded-xl bg-white shadow">
+        <table class="w-full text-sm">
+          <tbody>
+            {
+              todayRows.map((row) => (
+                <tr class="border-b border-shell last:border-0">
+                  <th class="w-28 bg-shell/60 px-4 py-2.5 text-left font-semibold">
+                    {row.label}
+                  </th>
+                  <td class="px-4 py-2.5 text-deepsea/90">
+                    <span data-weather-field={row.weatherField}>{row.value}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="space-y-4">
+        <div class="rounded-xl border-l-4 border-sunset bg-white p-4 shadow">
+          <p class="text-sm font-semibold text-sunset">夏季參考建議</p>
+          <p class="mt-1.5 text-sm leading-relaxed">
+            適合傍晚散步與看夕陽，但中午體感炎熱，建議 16:30 後抵達。
+          </p>
+        </div>
+        <div class="rounded-xl border-l-4 border-harbor bg-white p-4 shadow">
+          <p class="text-sm font-semibold text-harbor">風大時的建議</p>
+          <p class="mt-1.5 text-sm leading-relaxed">
+            風勢較強時適合看海與放風箏，不建議安排幼童長時間戲水。
+          </p>
+        </div>
+        <a
+          href="/today/"
+          class="block rounded-xl bg-harbor px-4 py-3 text-center font-semibold text-white shadow hover:opacity-90"
+          >看完整今日判斷 →</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- 六個快速資訊卡 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">出發前先確認</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          quickCards.map((card) => (
+            <a
+              href={card.href}
+              class="rounded-xl bg-white p-5 shadow transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <h3 class="font-bold text-harbor">{card.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-deepsea/80">{card.text}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 園區地圖預覽 -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 class="text-2xl font-bold">原創園區導覽地圖</h2>
+      <a href="/map/" class="text-sm font-semibold text-harbor hover:underline">看完整地圖與地標說明 →</a>
+    </div>
+    <p class="mt-2 max-w-2xl text-sm text-deepsea/70">
+      標示入口、停車場、親水區、沙池、廁所、沖洗區、木棧道與夕陽觀賞點等一般地圖看不到的位置。
+    </p>
+    <figure class="mt-6 overflow-hidden rounded-xl bg-white shadow">
+      <img
+        src="/images/panorama.jpg"
+        alt={PHOTOS.panorama.alt}
+        loading="lazy"
+        class="w-full object-cover"
+      />
+      <figcaption class="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-2 text-xs text-deepsea/70">
+        <span>{PHOTOS.panorama.caption}</span>
+        <a href={PHOTOS.panorama.source} target="_blank" rel="noopener" class="text-deepsea/50 hover:underline">
+          照片：{PHOTOS.panorama.author}（{PHOTOS.panorama.license}）
+        </a>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 三種遊玩路線 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">三種遊玩路線</h2>
+      <p class="mt-2 text-sm text-deepsea/70">全部限制在東石漁人碼頭園區內，依停留時間選一條。</p>
+      <div class="mt-6 grid gap-4 lg:grid-cols-3">
+        {
+          routes.map((route) => (
+            <div class="rounded-xl bg-white p-5 shadow">
+              <h3 class="font-bold text-harbor">{route.name}</h3>
+              <p class="mt-1 text-sm text-deepsea/70">{route.desc}</p>
+              <ol class="mt-4 space-y-2 text-sm">
+                {route.steps.map((step, i) => (
+                  <li class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sunset text-xs font-bold text-white">
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 實景圖集 -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-2xl font-bold">園區實景</h2>
+    <p class="mt-2 text-sm text-deepsea/70">
+      實際的漁港與親水園區樣貌，不加濾鏡、不做希臘風調色，去之前先建立正確期待。
+    </p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {gallery.map((photo) => <Figure photo={photo} />)}
+    </div>
+  </section>
+</Base>

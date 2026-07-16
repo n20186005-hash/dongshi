@@ -1,0 +1,261 @@
+---
+import '../styles/global.css';
+import { SITE, NAV } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  ogImage?: string;
+}
+
+const { title, description, path = '/', ogImage } = Astro.props;
+const OG_IMAGES: Record<string, string> = {
+  '/': '/images/og/home.png',
+  '/today/': '/images/og/today.png',
+  '/opening-hours/': '/images/og/opening-hours.png',
+  '/water-play/': '/images/og/water-play.png',
+  '/parking/': '/images/og/parking.png',
+  '/transportation/': '/images/og/transportation.png',
+  '/map/': '/images/og/map.png',
+  '/facilities/': '/images/og/facilities.png',
+  '/field-check/': '/images/og/field-check.png',
+  '/audio-guide/': '/images/og/audio-guide.png',
+  '/sunset/': '/images/og/sunset.png',
+  '/faq/': '/images/og/faq.png',
+};
+const canonical = new URL(path, SITE.domain).href;
+const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.domain).href;
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body class="bg-shell font-sans text-deepsea antialiased">
+    <!-- 頂部狀態通知 -->
+    <div class="bg-deepsea text-shell">
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5 text-xs sm:text-sm"
+      >
+        <span class="hidden sm:inline"
+          >今日天氣：<span data-weather-field="summary">正在取得…</span></span
+        >
+        <span>日落：<span data-weather-field="sunset">正在計算…</span></span>
+      </div>
+    </div>
+
+    <!-- 品牌與導覽 -->
+    <header class="sticky top-0 z-40 bg-harbor text-white shadow">
+      <div class="mx-auto max-w-6xl px-4">
+        <div class="flex items-center justify-between py-3">
+          <a href="/" class="flex items-center gap-2.5">
+            <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" aria-hidden="true">
+              <rect width="64" height="64" rx="12" fill="#164B60"></rect>
+              <path d="M20 33a12 12 0 0 1 24 0Z" fill="#F08A4B"></path>
+              <rect x="8" y="33" width="48" height="3" fill="#F4EBDD"></rect>
+              <g stroke="#7A5C45" stroke-width="3" stroke-linecap="round">
+                <line x1="12" y1="46" x2="52" y2="46"></line>
+                <line x1="18" y1="46" x2="18" y2="55"></line>
+                <line x1="32" y1="46" x2="32" y2="55"></line>
+                <line x1="46" y1="46" x2="46" y2="55"></line>
+              </g>
+            </svg>
+            <span class="leading-tight">
+              <span class="block text-sm font-bold">東石漁人碼頭</span>
+            </span>
+          </a>
+          <a
+            href={SITE.mapsUrl}
+            target="_blank"
+            rel="noopener"
+            class="hidden rounded-lg bg-sunset px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90 sm:block"
+            >開始導航</a
+          >
+        </div>
+        <nav class="-mx-4 overflow-x-auto px-4 pb-2" aria-label="主導覽">
+          <ul class="flex gap-1 whitespace-nowrap text-sm">
+            {
+              NAV.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class={`block rounded-md px-2.5 py-1 hover:bg-white/15 ${
+                      path === item.href ? 'bg-white/20 font-semibold' : ''
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-16 bg-deepsea text-shell">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <div>
+          <p class="text-sm font-bold tracking-widest">東石漁人碼頭</p>
+          <p class="mt-1 text-xs text-shell/70">Dongshi Fisherman's Wharf Guide</p>
+          <p class="mt-3 text-sm leading-relaxed text-shell/85">{SITE.tagline}</p>
+        </div>
+        <div>
+          <p class="text-sm font-semibold">網站頁面</p>
+          <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-shell/85">
+            {
+              NAV.map((item) => (
+                <li>
+                  <a href={item.href} class="hover:text-white hover:underline">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="text-sm leading-relaxed text-shell/85">
+          <p class="font-semibold text-shell">東石漁人碼頭</p>
+          <p class="mt-2">{SITE.address}</p>
+          <p>洽詢電話（官方旅遊資料）：{SITE.phone}</p>
+          <p class="mt-3 text-xs text-shell/70">
+            本站部分照片取自
+            <a
+              href="https://commons.wikimedia.org/"
+              target="_blank"
+              rel="noopener"
+              class="underline hover:text-white">Wikimedia Commons</a
+            >，依創用 CC 授權使用，作者與授權標示於各圖片說明；現場拍攝完成後將逐步替換為自攝照片。
+          </p>
+        </div>
+      </div>
+      <div class="border-t border-white/10 py-4 text-center text-xs text-shell/60">
+        © 2026・獨立非官方導覽網站
+      </div>
+    </footer>
+    <script>
+      interface WeatherResponse {
+        updatedAt: string;
+        current: {
+          icon: string;
+          condition: string;
+          temperature: number;
+          apparentTemperature: number;
+          windSpeed: number;
+          windGust: number;
+        };
+        today: {
+          precipitationProbability: number;
+          uvIndexMax: number;
+          sunset: string;
+        };
+      }
+
+      type WeatherField =
+        | 'summary'
+        | 'apparentTemperature'
+        | 'precipitationProbability'
+        | 'windSpeed'
+        | 'uvIndex'
+        | 'sunset';
+
+      const isFiniteNumber = (value: unknown): value is number =>
+        typeof value === 'number' && Number.isFinite(value);
+
+      const isWeatherResponse = (value: unknown): value is WeatherResponse => {
+        if (!value || typeof value !== 'object') return false;
+        const weather = value as Partial<WeatherResponse>;
+        return (
+          typeof weather.updatedAt === 'string' &&
+          typeof weather.current?.icon === 'string' &&
+          typeof weather.current.condition === 'string' &&
+          isFiniteNumber(weather.current.temperature) &&
+          isFiniteNumber(weather.current.apparentTemperature) &&
+          isFiniteNumber(weather.current.windSpeed) &&
+          isFiniteNumber(weather.current.windGust) &&
+          isFiniteNumber(weather.today?.precipitationProbability) &&
+          isFiniteNumber(weather.today.uvIndexMax) &&
+          typeof weather.today.sunset === 'string' &&
+          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(weather.today.sunset)
+        );
+      };
+
+      const uvLevel = (index: number) => {
+        if (index <= 2) return '低量級';
+        if (index <= 5) return '中量級';
+        if (index <= 7) return '高量級';
+        if (index <= 10) return '過量級';
+        return '危險級';
+      };
+
+      const setWeatherFields = (weather: WeatherResponse) => {
+        const values: Record<WeatherField, string> = {
+          summary: `${weather.current.icon} ${weather.current.condition}・${Math.round(weather.current.temperature)}°C`,
+          apparentTemperature: `${Math.round(weather.current.apparentTemperature)}°C`,
+          precipitationProbability: `${Math.round(weather.today.precipitationProbability)}%`,
+          windSpeed: `${Math.round(weather.current.windSpeed)} km/h（陣風 ${Math.round(weather.current.windGust)} km/h）`,
+          uvIndex: `${weather.today.uvIndexMax.toFixed(1)}（${uvLevel(weather.today.uvIndexMax)}）`,
+          sunset: weather.today.sunset.slice(11, 16),
+        };
+
+        document.querySelectorAll<HTMLElement>('[data-weather-field]').forEach((element) => {
+          const field = element.dataset.weatherField as WeatherField | undefined;
+          if (field && values[field]) element.textContent = values[field];
+        });
+
+        const updated = new Date(weather.updatedAt);
+        const updatedText = `天氣更新：${new Intl.DateTimeFormat('zh-TW', {
+          month: 'numeric',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(updated)}`;
+        document.querySelectorAll<HTMLElement>('[data-weather-updated]').forEach((element) => {
+          element.textContent = updatedText;
+        });
+      };
+
+      const showWeatherError = () => {
+        document.querySelectorAll<HTMLElement>('[data-weather-field]').forEach((element) => {
+          element.textContent = '暫時無法取得';
+        });
+        document.querySelectorAll<HTMLElement>('[data-weather-updated]').forEach((element) => {
+          element.textContent = '天氣資料暫時無法取得';
+        });
+      };
+
+      void fetch('/api/weather', { headers: { Accept: 'application/json' } })
+        .then(async (response) => {
+          if (!response.ok) throw new Error('Weather request failed');
+          const weather: unknown = await response.json();
+          if (!isWeatherResponse(weather)) throw new Error('Invalid weather response');
+          setWeatherFields(weather);
+        })
+        .catch(showWeatherError);
+    </script>
+  </body>
+</html>

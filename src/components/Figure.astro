@@ -1,0 +1,22 @@
+---
+import type { Photo } from '../data/site';
+
+interface Props {
+  photo: Photo;
+  class?: string;
+  imgClass?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { photo, class: className = '', imgClass = 'aspect-[3/2] w-full object-cover', loading = 'lazy' } = Astro.props;
+---
+
+<figure class={`overflow-hidden rounded-xl bg-white shadow ${className}`}>
+  <img src={photo.src} alt={photo.alt} loading={loading} class={imgClass} />
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-2 text-xs text-deepsea/70">
+    <span>{photo.caption}</span>
+    <a href={photo.source} target="_blank" rel="noopener" class="text-deepsea/50 hover:underline">
+      照片：{photo.author}（{photo.license}）
+    </a>
+  </figcaption>
+</figure>

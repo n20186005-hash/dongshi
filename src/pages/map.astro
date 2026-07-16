@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../data/site';
+
+interface Marker {
+  n: number;
+  name: string;
+  note: string;
+  x: number;
+  y: number;
+}
+
+const markers: Marker[] = [
+  { n: 1, name: '主要入口（彩霞大道）', note: '園區正門，導航設定「彩霞大道420號」。', x: 70, y: 330 },
+  { n: 2, name: '汽車停車場', note: '入口旁；假日傍晚壅塞，步行至親水區約數分鐘（待查核）。', x: 70, y: 220 },
+  { n: 3, name: '機車停車區', note: '入口周邊，進出彈性。', x: 130, y: 385 },
+  { n: 4, name: '遊客中心與商店街（蚵殼館）', note: '白色拱門建築群，海鮮與飲食店家集中在這一帶。', x: 235, y: 150 },
+  { n: 5, name: '親水／水舞區', note: '平日10:00–17:00、假日09:00–17:00，依天候調整。', x: 420, y: 235 },
+  { n: 6, name: '沙池', note: '緊鄰親水區，記得帶玩沙工具。', x: 350, y: 300 },
+  { n: 7, name: '廁所／無障礙廁所', note: '遊客中心建築內與園區數處（位置待現場查核）。', x: 290, y: 120 },
+  { n: 8, name: '沖洗與更衣', note: '親水區周邊，通常配合親水時段開放。', x: 480, y: 300 },
+  { n: 9, name: '遮蔭座椅與花架廊道', note: '草坡邊的木造廊道，夏天躲太陽的主要位置。', x: 560, y: 140 },
+  { n: 10, name: '大草坡（放風箏）', note: '空曠草地，海風穩定，適合放風箏與野餐。', x: 620, y: 200 },
+  { n: 11, name: '海邊木棧道', note: '沿海堤延伸，可看蚵棚與外海。', x: 620, y: 370 },
+  { n: 12, name: '夕陽觀賞點', note: '木棧道西側與觀景平台，日落前 60–90 分鐘抵達。', x: 700, y: 320 },
+  { n: 13, name: '漁港碼頭／漁獲市場', note: '漁船泊區與漁獲交易，作業時間變動。', x: 740, y: 230 },
+  { n: 14, name: '活動舞台區', note: '東石海之夏等活動使用，活動日周邊管制。', x: 480, y: 130 },
+];
+---
+
+<Base
+  title="東石漁人碼頭園區地圖：停車、廁所、戲水區與觀景位置"
+  description="東石漁人碼頭原創園區導覽地圖：主要入口、停車場、親水區、沙池、廁所、沖洗更衣、木棧道與夕陽觀賞點位置一次標清楚，附導航連結。"
+  path="/map/"
+>
+  <PageHeader
+    title="東石漁人碼頭園區地圖"
+    subtitle="一般地圖看不出廁所、沖洗區與最佳夕陽位置，這張示意圖把它們標出來。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="overflow-hidden rounded-xl bg-white shadow">
+      <svg viewBox="0 0 800 450" role="img" aria-label="東石漁人碼頭園區示意地圖" class="w-full">
+        <!-- 底色：陸地 -->
+        <rect width="800" height="450" fill="#f4ebdd"></rect>
+        <!-- 漁港水域（東側） -->
+        <path d="M690 0 L800 0 L800 450 L640 450 Q660 300 690 180 Z" fill="#176b87" opacity="0.85"></path>
+        <text x="745" y="80" fill="#fff" font-size="14" text-anchor="middle">東石漁港</text>
+        <!-- 蚵棚示意 -->
+        <g stroke="#f4ebdd" stroke-width="2" opacity="0.5">
+          <line x1="740" y1="380" x2="760" y2="360"></line>
+          <line x1="760" y1="400" x2="780" y2="380"></line>
+          <line x1="720" y1="420" x2="740" y2="400"></line>
+        </g>
+        <!-- 木棧道（沿水岸） -->
+        <path d="M600 450 Q640 320 680 190" stroke="#7a5c45" stroke-width="14" fill="none" stroke-linecap="round"></path>
+        <!-- 大草坡 -->
+        <ellipse cx="600" cy="195" rx="80" ry="55" fill="#6d8063" opacity="0.8"></ellipse>
+        <!-- 親水區 -->
+        <ellipse cx="425" cy="240" rx="90" ry="60" fill="#8fc3d4"></ellipse>
+        <!-- 沙池 -->
+        <ellipse cx="350" cy="300" rx="45" ry="26" fill="#e6d3ae"></ellipse>
+        <!-- 建築群：遊客中心／商店街 -->
+        <rect x="180" y="95" width="180" height="52" rx="6" fill="#d9cbb6" stroke="#7a5c45"></rect>
+        <rect x="420" y="100" width="120" height="45" rx="6" fill="#d9cbb6" stroke="#7a5c45"></rect>
+        <!-- 停車場 -->
+        <rect x="35" y="175" width="80" height="90" rx="6" fill="#cfd6da" stroke="#164b60"></rect>
+        <text x="75" y="225" fill="#164b60" font-size="12" text-anchor="middle">P</text>
+        <!-- 入口道路：彩霞大道 -->
+        <rect x="0" y="345" width="180" height="22" fill="#b9b2a6"></rect>
+        <text x="88" y="390" fill="#7a5c45" font-size="12" text-anchor="middle">彩霞大道</text>
+        <!-- 標記點 -->
+        {
+          markers.map((m) => (
+            <g>
+              <circle cx={m.x} cy={m.y} r="13" fill="#f08a4b" stroke="#fff" stroke-width="2" />
+              <text
+                x={m.x}
+                y={m.y + 4.5}
+                fill="#fff"
+                font-size="13"
+                font-weight="bold"
+                text-anchor="middle"
+              >
+                {m.n}
+              </text>
+            </g>
+          ))
+        }
+      </svg>
+      <p class="border-t border-shell px-4 py-2 text-xs text-deepsea/60">
+        第一版示意圖（非比例尺），依公開影像與官方資料繪製；部分位置仍待現場量測確認。
+      </p>
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold">地標說明</h2>
+    <div class="mt-4 overflow-x-auto rounded-xl bg-white shadow">
+      <table class="w-full min-w-[34rem] text-sm">
+        <thead class="bg-deepsea text-left text-shell">
+          <tr>
+            <th class="px-4 py-3">編號</th>
+            <th class="px-4 py-3">地點</th>
+            <th class="px-4 py-3">說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            markers.map((m) => (
+              <tr class="border-b border-shell align-top last:border-0">
+                <td class="w-16 px-4 py-3">
+                  <span class="flex h-6 w-6 items-center justify-center rounded-full bg-sunset text-xs font-bold text-white">
+                    {m.n}
+                  </span>
+                </td>
+                <th class="w-56 px-4 py-3 text-left font-semibold">{m.name}</th>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/70">{m.note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={SITE.mapsUrl}
+        target="_blank"
+        rel="noopener"
+        class="rounded-lg bg-sunset px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+        >Google Maps 導航到園區</a
+      >
+      <a href="/facilities/" class="rounded-lg bg-harbor px-4 py-2 text-sm font-semibold text-white hover:opacity-90">看設施詳情</a>
+    </div>
+  </section>
+</Base>

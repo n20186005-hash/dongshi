@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../data/site';
+---
+
+<Base
+  title="東石漁人碼頭怎麼去？自駕、公車、高鐵與計程車整理"
+  description="東石漁人碼頭交通方式整理：自駕走台61線東石交流道接168縣道，或搭台灣好行鹽鄉濱海線、嘉義客運前往；高鐵嘉義站與計程車轉乘建議。"
+  path="/transportation/"
+>
+  <PageHeader
+    title="東石漁人碼頭怎麼去"
+    subtitle="地址：嘉義縣東石鄉彩霞大道420號。大眾運輸班次較少，出發前務必先查回程時刻。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="grid gap-5 lg:grid-cols-2">
+      <div class="rounded-xl bg-white p-5 shadow">
+        <h2 class="font-bold text-harbor">自駕（最建議）</h2>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed">
+          <li><strong>台61線西濱快速道路：</strong>東石交流道下，接 168 縣道往東石漁港方向，循指標至彩霞大道。</li>
+          <li><strong>國道1號：</strong>接台82快速道路往西（祥和／東石方向），終點續行接台61或168縣道。</li>
+          <li>從嘉義市區出發車程約 50–60 分鐘；高鐵嘉義站出發約 40 分鐘。</li>
+        </ul>
+        <a
+          href={SITE.mapsUrl}
+          target="_blank"
+          rel="noopener"
+          class="mt-4 inline-block rounded-lg bg-sunset px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >開始導航</a
+        >
+      </div>
+
+      <div class="rounded-xl bg-white p-5 shadow">
+        <h2 class="font-bold text-harbor">公車</h2>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed">
+          <li><strong>台灣好行「鹽鄉濱海線」：</strong>行經朴子、東石漁人碼頭往布袋方向，是最直接的大眾運輸選擇。</li>
+          <li><strong>嘉義客運沿海路線：</strong>部分班次行經東石市區，下車後需步行或轉乘至園區。</li>
+          <li class="text-deepsea/70">班次與停靠站以各業者當日公告為準（本站查核狀態：待現場確認）。回程末班車較早，請先拍下時刻表。</li>
+        </ul>
+      </div>
+
+      <div class="rounded-xl bg-white p-5 shadow">
+        <h2 class="font-bold text-harbor">高鐵轉乘</h2>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed">
+          <li>高鐵嘉義站（太保）下車後，可轉乘台灣好行鹽鄉濱海線或搭計程車前往。</li>
+          <li>轉乘公車全程約 60–80 分鐘；計程車約 40 分鐘。</li>
+        </ul>
+      </div>
+
+      <div class="rounded-xl bg-white p-5 shadow">
+        <h2 class="font-bold text-harbor">搭計程車</h2>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed">
+          <li>朴子市區出發約 20 分鐘、嘉義市區約 50 分鐘。</li>
+          <li>園區周邊不易隨手攔車，回程建議先與司機約好時間，或使用叫車 App 提早預約。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold">哪種方式適合你</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>親子帶裝備：</strong>自駕。玩水裝備多、回程小孩累，開車最省力。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>一個人慢慢玩：</strong>台灣好行，可順路串朴子與布袋，但要配合班次。</li>
+      <li class="rounded-lg bg-white p-3 shadow-sm"><strong>只想看夕陽吃海鮮：</strong>自駕或計程車，日落後大眾運輸班次很少。</li>
+    </ul>
+  </section>
+</Base>

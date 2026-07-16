@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { STATUS } from '../data/site';
+
+interface TodayRow {
+  label: string;
+  value: string;
+  hint: string;
+  weatherField?:
+    | 'summary'
+    | 'apparentTemperature'
+    | 'precipitationProbability'
+    | 'windSpeed'
+    | 'uvIndex'
+    | 'sunset';
+}
+
+const rows: TodayRow[] = [
+  {
+    label: '天氣',
+    value: '正在取得最新天氣…',
+    weatherField: 'summary',
+    hint: '晴、多雲或降雨都可以來，但降雨時親水設施多半暫停。',
+  },
+  {
+    label: '體感溫度',
+    value: '正在取得最新天氣…',
+    weatherField: 'apparentTemperature',
+    hint: '夏季中午非常炎熱且遮蔭有限，建議 16:30 後抵達。',
+  },
+  {
+    label: '降雨機率',
+    value: '正在取得最新天氣…',
+    weatherField: 'precipitationProbability',
+    hint: '顯示今日最高降雨機率；短暫陣雨過後傍晚仍可能放晴。',
+  },
+  {
+    label: '風速',
+    value: '正在取得最新天氣…',
+    weatherField: 'windSpeed',
+    hint: '海邊風大；風強適合放風箏，不適合幼童長時間戲水。',
+  },
+  {
+    label: '紫外線',
+    value: '正在取得最新天氣…',
+    weatherField: 'uvIndex',
+    hint: '顯示今日最高紫外線指數；園區空曠，務必防曬、補水。',
+  },
+  {
+    label: '日落時間',
+    value: '正在計算…',
+    weatherField: 'sunset',
+    hint: '想看夕陽請以日落時間回推抵達時間。',
+  },
+  {
+    label: '建議抵達',
+    value: '日落前 60–90 分鐘',
+    hint: '留足時間散步到木棧道與觀賞點。',
+  },
+  {
+    label: '活動',
+    value: STATUS.event.state,
+    hint: '大型活動（如東石海之夏）期間人潮與交通管制都會增加。',
+  },
+  {
+    label: '停車',
+    value: STATUS.parking.state,
+    hint: '假日傍晚最壅塞；活動日以現場交通管制為準。',
+  },
+];
+---
+
+<Base
+  title="今天適合去東石漁人碼頭嗎？天氣、風速、日落與戲水區狀況"
+  description="出發前先看：東石漁人碼頭今日天氣、體感溫度、降雨機率、風速、紫外線、日落時間、戲水區與停車狀況，以及具體的行程建議。"
+  path="/today/"
+>
+  <PageHeader
+    title="今天適合去東石漁人碼頭嗎"
+    subtitle="天氣資料自動更新；設施、活動與停車狀態以官方及現場公告為準。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <div class="overflow-x-auto rounded-xl bg-white shadow">
+      <table class="w-full min-w-[36rem] text-sm">
+        <thead class="bg-deepsea text-left text-shell">
+          <tr>
+            <th class="px-4 py-3">項目</th>
+            <th class="px-4 py-3">今日資訊</th>
+            <th class="px-4 py-3">怎麼判斷</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr class="border-b border-shell align-top last:border-0">
+                <th class="w-24 px-4 py-3 text-left font-semibold">{row.label}</th>
+                <td class="w-56 px-4 py-3 text-deepsea/90">
+                  <span data-weather-field={row.weatherField}>{row.value}</span>
+                </td>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/70">{row.hint}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs leading-relaxed text-deepsea/65">
+      <span data-weather-updated>正在取得最新天氣…</span>・資料來源：<a
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-harbor">Open-Meteo</a
+      >。若資料暫時無法取得，可直接查看<a
+        href="https://www.cwa.gov.tw/"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-harbor">中央氣象署</a
+      >。
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold">具體建議，而不是一個分數</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <blockquote class="rounded-xl border-l-4 border-sunset bg-white p-4 text-sm leading-relaxed shadow">
+        適合傍晚散步與看夕陽，但中午體感炎熱，建議 16:30 後抵達。
+      </blockquote>
+      <blockquote class="rounded-xl border-l-4 border-harbor bg-white p-4 text-sm leading-relaxed shadow">
+        今日風勢較強，適合看海，不建議安排幼童長時間戲水。
+      </blockquote>
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold">下雨或風太大還能去嗎</h2>
+    <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>短暫陣雨：</strong>可以去。園區排水良好，雨後傍晚常有漂亮的天色；親水設施可能暫停。
+      </li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>整日降雨：</strong>不建議。戶外園區幾乎沒有室內空間可躲雨。
+      </li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>強風：</strong>看海、放風箏很好；帶幼童請避開戲水與木棧道外側，注意帽子與物品被吹落。
+      </li>
+      <li class="rounded-lg bg-white p-3 shadow-sm">
+        <strong>颱風或豪雨警報期間：</strong>請勿前往海邊。
+      </li>
+    </ul>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="/water-play/" class="rounded-lg bg-harbor px-4 py-2 text-sm font-semibold text-white hover:opacity-90">戲水區資訊</a>
+      <a href="/sunset/" class="rounded-lg bg-sunset px-4 py-2 text-sm font-semibold text-white hover:opacity-90">夕陽時間與位置</a>
+      <a href="/parking/" class="rounded-lg bg-deepsea px-4 py-2 text-sm font-semibold text-white hover:opacity-90">停車資訊</a>
+    </div>
+  </section>
+</Base>
