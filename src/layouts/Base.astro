@@ -48,6 +48,16 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="zh_TW" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Google Analytics（gtag.js）— 全站追蹤，GA ID 取自 src/data/site.ts 的 SITE.gaId */}
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>
+    <script is:inline define:vars={{ gaId: SITE.gaId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', gaId);
+    </script>
+
     <slot name="head" />
   </head>
   <body class="bg-shell font-sans text-deepsea antialiased">

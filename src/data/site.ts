@@ -2,6 +2,8 @@ export const SITE = {
   name: '東石漁人碼頭',
   nameEn: "Dongshi Fisherman's Wharf Guide",
   domain: 'https://dongshi.org',
+  // Google Analytics 4 衡量 ID（由 gtag.js 片段提供）
+  gaId: 'G-HXM22WWPKP',
   tagline: '吹海風、玩水、看夕陽，出發前先看完整資訊。',
   address: '嘉義縣東石鄉彩霞大道420號',
   phone: '05-3621855',
