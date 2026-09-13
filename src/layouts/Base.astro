@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { SITE, NAV } from '../data/site';
+import AttractionSchema from '../components/AttractionSchema.astro';
+import { SITE, NAV, ENTITY, SECONDARY_PAGES } from '../data/site';
 
 interface Props {
   title: string;
@@ -23,9 +24,31 @@ const OG_IMAGES: Record<string, string> = {
   '/audio-guide/': '/images/og/audio-guide.png',
   '/sunset/': '/images/og/sunset.png',
   '/faq/': '/images/og/faq.png',
+  '/guide/': '/images/og/guide.png',
+  '/tide/': '/images/og/tide.png',
 };
 const canonical = new URL(path, SITE.domain).href;
 const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.domain).href;
+
+/** 全站頁面清單＝主導覽＋次要頁面；次要頁面只出現在頁尾與麵包屑，不佔主導覽。 */
+const SITE_LINKS = [...NAV, ...SECONDARY_PAGES];
+
+/**
+ * 全站統一的麵包屑結構化資料。
+ * 名稱取自 SITE_LINKS；首頁自行提供，故不在此產生。
+ */
+const breadcrumbName = SITE_LINKS.find((item) => item.href === path)?.label;
+
+const breadcrumb = breadcrumbName
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首頁', item: new URL('/', SITE.domain).href },
+        { '@type': 'ListItem', position: 2, name: breadcrumbName, item: canonical },
+      ],
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -37,7 +60,14 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#164B60" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content={ENTITY.fullName} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
@@ -46,8 +76,18 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name}（${ENTITY.city}，${ENTITY.country}）`} />
     <meta property="og:locale" content="zh_TW" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {/* 單景點實體綁定結構化資料（TouristAttraction / WebSite / Organization） */}
+    <AttractionSchema />
+
+    {/* 全站統一麵包屑結構化資料（首頁除外） */}
+    {breadcrumb && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
+    )}
 
     {/* Google Analytics（gtag.js）— 全站追蹤，GA ID 取自 src/data/site.ts 的 SITE.gaId */}
     <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>
@@ -137,7 +177,7 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
           <p class="text-sm font-semibold">網站頁面</p>
           <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-shell/85">
             {
-              NAV.map((item) => (
+              SITE_LINKS.map((item) => (
                 <li>
                   <a href={item.href} class="hover:text-white hover:underline">
                     {item.label}
@@ -167,6 +207,16 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
       </div>
     </footer>
     <script>
+      interface ForecastDay {
+        date: string;
+        label: string;
+        icon: string;
+        condition: string;
+        maxTemperature: number;
+        minTemperature: number;
+        precipitationProbability: number;
+      }
+
       interface WeatherResponse {
         updatedAt: string;
         current: {
@@ -182,6 +232,7 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
           uvIndexMax: number;
           sunset: string;
         };
+        forecast: ForecastDay[];
       }
 
       type WeatherField =
@@ -194,6 +245,19 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
 
       const isFiniteNumber = (value: unknown): value is number =>
         typeof value === 'number' && Number.isFinite(value);
+
+      const isForecastDay = (value: unknown): value is ForecastDay => {
+        if (!value || typeof value !== 'object') return false;
+        const day = value as Partial<ForecastDay>;
+        return (
+          typeof day.label === 'string' &&
+          typeof day.icon === 'string' &&
+          typeof day.condition === 'string' &&
+          isFiniteNumber(day.maxTemperature) &&
+          isFiniteNumber(day.minTemperature) &&
+          isFiniteNumber(day.precipitationProbability)
+        );
+      };
 
       const isWeatherResponse = (value: unknown): value is WeatherResponse => {
         if (!value || typeof value !== 'object') return false;
@@ -209,7 +273,10 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
           isFiniteNumber(weather.today?.precipitationProbability) &&
           isFiniteNumber(weather.today.uvIndexMax) &&
           typeof weather.today.sunset === 'string' &&
-          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(weather.today.sunset)
+          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(weather.today.sunset) &&
+          Array.isArray(weather.forecast) &&
+          weather.forecast.length > 0 &&
+          weather.forecast.every(isForecastDay)
         );
       };
 
@@ -249,12 +316,46 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
         });
       };
 
+      const renderForecast = (forecast: ForecastDay[]) => {
+        document.querySelectorAll<HTMLElement>('[data-forecast-list]').forEach((list) => {
+          const template = list.querySelector<HTMLElement>('[data-forecast-skeleton]');
+          if (!template) return;
+
+          const fragment = document.createDocumentFragment();
+          forecast.forEach((day) => {
+            const node = template.cloneNode(true) as HTMLElement;
+            node.removeAttribute('hidden');
+            node.classList.remove('hidden');
+            node.removeAttribute('data-forecast-skeleton');
+
+            const setField = (key: string, text: string) => {
+              const target = node.querySelector<HTMLElement>(`[data-fd="${key}"]`);
+              if (target) target.textContent = text;
+            };
+            setField('label', day.label);
+            setField('icon', day.icon);
+            setField('condition', day.condition);
+            setField('max', `${Math.round(day.maxTemperature)}°`);
+            setField('min', `${Math.round(day.minTemperature)}°`);
+            setField('rain', `降雨 ${Math.round(day.precipitationProbability)}%`);
+
+            fragment.appendChild(node);
+          });
+
+          list.querySelector('[data-forecast-status]')?.remove();
+          list.appendChild(fragment);
+        });
+      };
+
       const showWeatherError = () => {
         document.querySelectorAll<HTMLElement>('[data-weather-field]').forEach((element) => {
           element.textContent = '暫時無法取得';
         });
         document.querySelectorAll<HTMLElement>('[data-weather-updated]').forEach((element) => {
           element.textContent = '天氣資料暫時無法取得';
+        });
+        document.querySelectorAll<HTMLElement>('[data-forecast-status]').forEach((element) => {
+          element.textContent = '未來天氣暫時無法取得，請稍後再試。';
         });
       };
 
@@ -264,8 +365,18 @@ const ogImageUrl = new URL(ogImage ?? OG_IMAGES[path] ?? OG_IMAGES['/'], SITE.do
           const weather: unknown = await response.json();
           if (!isWeatherResponse(weather)) throw new Error('Invalid weather response');
           setWeatherFields(weather);
+          renderForecast(weather.forecast);
         })
         .catch(showWeatherError);
+    </script>
+
+    {/* PWA：註冊 Service Worker，提供離線瀏覽與快取 */}
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
     </script>
   </body>
 </html>

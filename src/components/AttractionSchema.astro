@@ -1,0 +1,78 @@
+---
+import { SITE, ENTITY } from '../data/site';
+
+/**
+ * 單景點實體綁定結構化資料（Schema.org / JSON-LD）。
+ * 補齊 @id 與 image，讓搜尋引擎在 Knowledge Graph 精確錨定「東石漁人碼頭」節點。
+ * 注意：Organization 描述的是「本站營運方」，並非景點管理單位。
+ */
+const attractionId = `${SITE.domain}/#attraction`;
+const organizationId = `${SITE.domain}/#organization`;
+const websiteId = `${SITE.domain}/#website`;
+const heroImage = new URL('/images/hero.jpg', SITE.domain).href;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: SITE.name,
+    alternateName: ENTITY.fullNameEn,
+    url: SITE.domain,
+    inLanguage: 'zh-Hant-TW',
+    description:
+      '東石漁人碼頭旅遊指南，整理今日狀況、戲水區開放時間、停車場、園區地圖、夕陽時間、交通、廁所與親子注意事項。',
+    publisher: { '@id': organizationId },
+    about: { '@id': attractionId },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': organizationId,
+    name: '東石漁人碼頭導覽網站',
+    url: SITE.domain,
+    description:
+      '獨立非官方旅遊資訊網站，並非嘉義縣政府、東石鄉公所或東石漁人碼頭官方網站。',
+    knowsAbout: { '@id': attractionId },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TouristAttraction',
+    '@id': attractionId,
+    name: ENTITY.fullName,
+    alternateName: [
+      ENTITY.fullNameEn,
+      ENTITY.shortNameEn,
+      `${ENTITY.city}${ENTITY.fullName}`,
+    ],
+    description: `Comprehensive visitor guide to ${ENTITY.fullName} (${ENTITY.fullNameEn}) in ${ENTITY.cityEn}, ${ENTITY.stateProvinceEn}, ${ENTITY.countryEn}. 東石漁人碼頭是西海岸代表性的漁港型濱海遊憩園區，設有親水區、沙池、海邊木棧道、蚵殼館與夕陽觀景平台。`,
+    url: SITE.domain,
+    image: [
+      heroImage,
+      new URL('/images/panorama.jpg', SITE.domain).href,
+      new URL('/images/harbor-view.jpg', SITE.domain).href,
+    ],
+    isAccessibleForFree: true,
+    publicAccess: true,
+    telephone: SITE.phone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: ENTITY.streetAddress,
+      addressLocality: ENTITY.city,
+      addressRegion: ENTITY.stateProvince,
+      postalCode: ENTITY.postalCode,
+      addressCountry: ENTITY.countryCode,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: ENTITY.latitude,
+      longitude: ENTITY.longitude,
+    },
+    hasMap: ENTITY.mapsShareUrl,
+    sameAs: [ENTITY.mapsShareUrl, ENTITY.govtTourismUrl, ENTITY.localGovUrl],
+    touristType: ['親子旅遊', '攝影', '夕陽景觀', '海鮮美食'],
+  },
+];
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />

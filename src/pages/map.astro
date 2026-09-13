@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { SITE } from '../data/site';
+import SourcesSection from '../components/SourcesSection.astro';
+import { SITE, ENTITY } from '../data/site';
 
 interface Marker {
   n: number;
@@ -132,5 +133,41 @@ const markers: Marker[] = [
       >
       <a href="/facilities/" class="rounded-lg bg-harbor px-4 py-2 text-sm font-semibold text-white hover:opacity-90">看設施詳情</a>
     </div>
+
+    <h2 class="mt-12 text-xl font-bold">Google 地圖實際位置</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+      {ENTITY.fullName}（{ENTITY.fullNameEn}）地址：{ENTITY.fullAddress}。上方示意圖用來看設施相對位置，實際導航請以下方 Google 地圖為準。
+    </p>
+    <div class="mt-4 overflow-hidden rounded-xl bg-white shadow">
+      <iframe
+        src={ENTITY.mapsEmbedSrc}
+        width="100%"
+        height="450"
+        style="border:0;"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        title={`${ENTITY.fullName} Google 地圖位置`}
+        class="block w-full"
+      ></iframe>
+    </div>
+
+    <p class="mt-4 text-sm leading-relaxed text-deepsea/75">
+      官方資訊可參考
+      <a
+        href={ENTITY.govtTourismUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-semibold text-harbor hover:underline">{ENTITY.govtTourismName}</a
+      >及
+      <a
+        href={ENTITY.localGovUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-semibold text-harbor hover:underline">{ENTITY.localGovName}</a
+      >的公告。
+    </p>
   </section>
+
+  <SourcesSection />
 </Base>

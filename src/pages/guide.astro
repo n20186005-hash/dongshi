@@ -1,0 +1,415 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SourcesSection from '../components/SourcesSection.astro';
+import { ENTITY } from '../data/site';
+
+interface Season {
+  name: string;
+  months: string;
+  color: string;
+  weather: string;
+  water: string;
+  ecology: string;
+  advice: string;
+}
+
+const seasons: Season[] = [
+  {
+    name: '春',
+    months: '3–5 月',
+    color: '#7DC2A2',
+    weather: '氣溫約 20–27°C，東北季風減弱、風浪轉小，偶有鋒面帶來短暫降雨。',
+    water: '水溫仍偏涼，戲水依現場公告；多為散步與賞景為主。',
+    ecology: '候鳥北返、濱海植物開花，近岸蚵棚進入生長期。',
+    advice: '適合散步、放電與拍蚵棚光影；早晚溫差大，帶件薄外套。',
+  },
+  {
+    name: '夏',
+    months: '6–8 月',
+    color: '#56B9D0',
+    weather: '高溫約 28–33°C、體感更熱，午後雷陣雨頻繁，7–9 月為颱風旺季。',
+    water: '親水區與水舞區的主要開放期，戲水人潮最多。',
+    ecology: '日照強、潮間帶生態活躍，適合觀察灘地與蚵棚。',
+    advice: '建議 16:30 後入園並全程防曬補水；留意颱風與長浪警戒。',
+  },
+  {
+    name: '秋',
+    months: '9–11 月',
+    color: '#F08A4B',
+    weather: '氣溫約 24–30°C 逐漸轉涼，天氣穩定、能見度佳，東北季風漸起。',
+    water: '戲水季末，是否開放依官方公告。',
+    ecology: '候鳥南下，鄰近鰲鼓溼地進入賞鳥季。',
+    advice: '公認最舒服的季節，夕陽最美；建議日落前 60–90 分鐘卡位。',
+  },
+  {
+    name: '冬',
+    months: '12–2 月',
+    color: '#DCA85D',
+    weather: '氣溫約 15–21°C，東北季風強、風勢大，偶有寒流南下。',
+    water: '親水設施多半停開，以看海與景觀為主。',
+    ecology: '冬候鳥群聚，魚塭與蚵棚景觀清晰。',
+    advice: '適合看海、放風箏與賞鳥；注意強風與保暖，帽子外套必備。',
+  },
+];
+
+interface AudienceRoute {
+  title: string;
+  duration: string;
+  icon: string;
+  audience: string;
+  steps: string[];
+  tips: string;
+  href: string;
+  hrefLabel: string;
+}
+
+const audienceRoutes: AudienceRoute[] = [
+  {
+    title: '親子家庭路線',
+    duration: '約 3 小時',
+    icon: '🧒',
+    audience: '學齡前至國小學童、推車同行的家庭。',
+    steps: ['停車場', '親水區與水舞', '沙池玩沙', '沖洗更衣', '大草坡野餐', '海邊木棧道散步'],
+    tips: '遮蔭有限，請備替換衣物、毛巾、防曬與玩沙工具；風大時避免幼童長時間戲水。',
+    href: '/water-play/',
+    hrefLabel: '看戲水區攻略',
+  },
+  {
+    title: '攝影與自然觀察路線',
+    duration: '約 2 小時（建議傍晚）',
+    icon: '📷',
+    audience: '攝影愛好者、喜愛生態與地景觀察的旅人。',
+    steps: ['商店街與蚵殼館建築', '漁港漁船', '蚵棚與消波塊地景', '海邊木棧道', '夕陽觀賞點'],
+    tips: '日落前 60–90 分鐘抵達卡位；帶腳架、偏光鏡與防風外套，留意木棧道強風。',
+    href: '/sunset/',
+    hrefLabel: '看夕陽時間與位置',
+  },
+  {
+    title: '低體力與無障礙路線',
+    duration: '約 1.5 小時',
+    icon: '♿',
+    audience: '銀髮族、輪椅與嬰兒車使用者、行動較不便者。',
+    steps: ['入口', '遊客中心（休憩、洗手間）', '平緩石板步道', '遮蔭花架廊道座椅', '觀景平台看海', '返回'],
+    tips: '園區多為平坦鋪面並以緩坡連接，輪椅與嬰兒車可行；建議避開正午高溫與強風時段。',
+    href: '/facilities/',
+    hrefLabel: '看無障礙設施',
+  },
+];
+
+interface GeneralRoute {
+  title: string;
+  duration: string;
+  timing: string;
+  steps: string[];
+  suitable: string;
+}
+
+const generalRoutes: GeneralRoute[] = [
+  {
+    title: '半日行程',
+    duration: '約 3–4 小時',
+    timing: '上午或傍晚出發皆可',
+    steps: ['停車', '遊客中心', '親水區／沙池', '沖洗', '商店街覓食', '木棧道與觀景平台', '返回'],
+    suitable: '第一次到訪、帶小孩同行，或搭車轉乘時間有限的旅客。',
+  },
+  {
+    title: '全日行程',
+    duration: '約 5–6 小時',
+    timing: '建議上午抵達、日落後離開',
+    steps: [
+      '上午親水與沙池',
+      '園區午餐（或至東石市區用餐）',
+      '大草坡休息／放風箏',
+      '蚵殼館與漁獲市場',
+      '木棧道散步',
+      '夕陽',
+      '日落後離開',
+    ],
+    suitable: '想慢慢玩、結合周邊景點與晚餐的旅客。',
+  },
+];
+
+const services: { title: string; text: string }[] = [
+  {
+    title: '旅客服務',
+    text: '遊客中心提供旅遊諮詢、簡易醫護與失物洽詢，實際服務項目與時間依現場公告。',
+  },
+  {
+    title: '洗手間與盥洗',
+    text: '設有男女廁與無障礙廁所，以及沖洗、更衣空間，多集中於遊客中心與親水區周邊。',
+  },
+  {
+    title: '餐飲與商店',
+    text: '園區商店街與蚵殼館一帶有海鮮小吃、飲品與伴手禮；各店家營業時間不一。',
+  },
+  {
+    title: '停車',
+    text: '彩霞大道入口旁設有汽車與機車停車場，活動日可能實施交通管制與接駁調整。',
+  },
+  {
+    title: '交通與接駁',
+    text: '可搭台灣好行與公車，或自高鐵嘉義站轉乘；班次較少，建議先查時刻。',
+  },
+  {
+    title: '無障礙設施',
+    text: '主要動線為平坦鋪面並以緩坡連接，設無障礙廁所，輪椅與嬰兒車可行。',
+  },
+  {
+    title: '周邊據點',
+    text: '可順遊東石漁港漁獲市場、鰲鼓溼地森林園區等濱海地標。',
+  },
+  {
+    title: '鄰近服務',
+    text: '東石市區有便利商店、加油站與醫療院所，出發前可先補給與加油。',
+  },
+];
+
+const responsibilities: { title: string; text: string }[] = [
+  {
+    title: '潮汐與海象',
+    text: '西部海岸潮差大，退潮會露出灘地與蚵棚。玩水或走木棧道前先確認潮汐與天候，漲潮與長浪時勿靠近海堤。',
+  },
+  {
+    title: '水域安全',
+    text: '親水區為淺水戲水空間，仍須成人全程陪同幼童；不熟悉或未告示開放的水域請勿下水。',
+  },
+  {
+    title: '生態尊重',
+    text: '不餵食、不追逐、不捕捉野生鳥類與潮間帶生物；賞鳥請保持距離並降低音量。',
+  },
+  {
+    title: '環境維護',
+    text: '垃圾自行帶走並做好分類；不撿拾活體貝類，不破壞蚵架與消波塊。',
+  },
+  {
+    title: '漁港禮儀',
+    text: '漁港作業區與碼頭邊請勿妨礙漁民作業；拍攝人物前先徵詢同意。',
+  },
+  {
+    title: '天候風險',
+    text: '颱風、豪雨、強風與長浪期間，請依官方警特報與現場封閉公告調整行程。',
+  },
+];
+---
+
+<Base
+  title={`${ENTITY.fullName}遊覽指南｜季節策略、分眾路線與訪客服務`}
+  description={`${ENTITY.fullName}（${ENTITY.city}）遊覽指南：依季節規劃的遊覽策略表、親子家庭／攝影自然／低體力無障礙三種分眾路線、半日與全日建議行程，以及訪客服務與訪客責任。`}
+  path="/guide/"
+>
+  <PageHeader
+    title="遊覽指南"
+    subtitle="依季節與同行成員規劃行程：從季節策略、分眾路線到訪客服務與訪客責任。"
+  />
+
+  <!-- 1. 季度遊覽策略表 -->
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <h2 class="text-2xl font-bold">季度遊覽策略表</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+      綜合氣溫與海象、水域狀況與生態地景，整理春、夏、秋、冬四季的遊覽重點。以下為多年平均概況，並非即時預報；實際天候與設施開放以官方與現場公告為準。
+    </p>
+
+    <div class="mt-6 overflow-x-auto rounded-xl bg-white shadow">
+      <table class="w-full min-w-[52rem] text-left text-sm">
+        <thead>
+          <tr class="bg-deepsea text-shell">
+            <th class="w-28 px-4 py-3 font-semibold">季節</th>
+            <th class="px-4 py-3 font-semibold">天氣與海象</th>
+            <th class="px-4 py-3 font-semibold">水域狀況</th>
+            <th class="px-4 py-3 font-semibold">生態與地景亮點</th>
+            <th class="px-4 py-3 font-semibold">遊覽建議</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            seasons.map((season) => (
+              <tr class="border-b border-shell align-top last:border-0">
+                <th class="px-4 py-3" style={`border-left: 6px solid ${season.color};`}>
+                  <span class="block text-base font-bold text-harbor">{season.name}</span>
+                  <span class="mt-0.5 block text-xs font-normal text-deepsea/60">{season.months}</span>
+                </th>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/85">{season.weather}</td>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/85">{season.water}</td>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/85">{season.ecology}</td>
+                <td class="px-4 py-3 leading-relaxed text-deepsea/85">{season.advice}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="mt-3 text-xs leading-relaxed text-deepsea/55">
+      季節概況依長期氣候統計與公開生態資料整理，僅供行程規劃參考。即時天氣與日落時間請見<a
+        href="/today/"
+        class="underline hover:text-harbor">今日狀況</a
+      >，戲水前請先確認<a href="/water-play/" class="underline hover:text-harbor">戲水區</a>與<a
+        href="/opening-hours/"
+        class="underline hover:text-harbor">開放時間</a
+      >；漲退潮時間與潮位趨勢請見<a href="/tide/" class="underline hover:text-harbor">潮汐</a>。
+    </p>
+  </section>
+
+  <!-- 2. 按人群定制的遊覽方案 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">按人群定制的遊覽方案</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+        三條針對性路線：親子家庭／攝影自然／低體力無障礙。依同行成員與步調選擇，不必全部走完也能玩得盡興。
+      </p>
+
+      <div class="mt-6 grid gap-4 lg:grid-cols-3">
+        {
+          audienceRoutes.map((route) => (
+            <article class="flex flex-col rounded-xl bg-white p-5 shadow-sm">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl" aria-hidden="true">{route.icon}</span>
+                <div>
+                  <h3 class="font-bold text-harbor">{route.title}</h3>
+                  <p class="text-xs text-deepsea/60">{route.duration}</p>
+                </div>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-deepsea/80">
+                <span class="font-semibold">適合：</span>{route.audience}
+              </p>
+              <ol class="mt-4 space-y-1.5 text-sm leading-relaxed text-deepsea/85">
+                {route.steps.map((step, index) => (
+                  <li class="flex gap-2">
+                    <span class="mt-0.5 shrink-0 rounded bg-shell/70 px-1.5 text-xs font-semibold text-harbor">
+                      {index + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p class="mt-4 rounded-lg bg-shell/40 p-3 text-xs leading-relaxed text-deepsea/80">
+                {route.tips}
+              </p>
+              <a href={route.href} class="mt-4 text-sm font-semibold text-harbor hover:underline">
+                {route.hrefLabel} →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 推薦通用遊覽路線（半日 / 全日） -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-2xl font-bold">推薦通用遊覽路線（半日／全日）</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+      依停留時間選擇半日或全日走法，景點順序可依當日天氣與人潮前後調整。
+    </p>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      {
+        generalRoutes.map((route) => (
+          <article class="rounded-xl bg-white p-5 shadow-sm">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-lg font-bold text-harbor">{route.title}</h3>
+              <span class="rounded-full bg-shell/60 px-3 py-0.5 text-xs font-semibold text-harbor">
+                {route.duration}
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-deepsea/60">{route.timing}</p>
+            <p class="mt-4 rounded-lg bg-shell/40 px-3 py-2 text-sm leading-relaxed text-deepsea/85">
+              {route.steps.join(' → ')}
+            </p>
+            <p class="mt-4 text-sm leading-relaxed text-deepsea/75">
+              <span class="font-semibold">適合：</span>{route.suitable}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 4. 訪客服務與周邊設施 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">訪客服務與周邊設施</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+        以下為類型中立概述，僅說明設施種類與大致位置，不代表特定店家或服務品質；實際開放與營業狀況以現場公告為準。
+      </p>
+      <dl class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          services.map((service) => (
+            <div class="rounded-xl bg-white p-5 shadow-sm">
+              <dt class="font-bold text-harbor">{service.title}</dt>
+              <dd class="mt-2 text-sm leading-relaxed text-deepsea/80">{service.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-4 text-sm text-deepsea/70">
+        設施位置與無障礙動線，請見<a href="/facilities/" class="font-semibold text-harbor hover:underline"
+          >園區設施</a
+        >與<a href="/map/" class="font-semibold text-harbor hover:underline">園區地圖</a>。
+      </p>
+    </div>
+  </section>
+
+  <!-- 5. 科普與訪客責任 -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-2xl font-bold">科普與訪客責任</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+      東石漁人碼頭緊鄰漁港、蚵棚與溼地，是產業、生態與遊憩並存的濱海空間。理解環境特性並遵守基本規範，能讓行程更安全，也讓這片海岸長久保有生機。
+    </p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        responsibilities.map((item) => (
+          <div class="rounded-xl border-l-4 border-harbor bg-white p-5 shadow-sm">
+            <h3 class="font-bold text-harbor">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-deepsea/80">{item.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-4 text-xs leading-relaxed text-deepsea/55">
+      以上為一般性提醒，非專業安全指導；水域活動請自行評估風險，並以主管機關與現場公告為準。
+    </p>
+  </section>
+
+  <!-- 6. 延伸內容：資料查核與在地聲音 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">延伸內容：資料怎麼來，在地怎麼說</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+        上面的路線與服務說明來自公開官方資料。以下兩頁進一步公開本站的資料來源與查核進度，以及走讀園區時可以對照的台語導覽內容。
+      </p>
+
+      <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <article class="rounded-xl bg-white p-5 shadow-sm">
+          <h3 class="font-bold text-harbor">實地查核與原創拍攝清單</h3>
+          <p class="mt-2 text-sm leading-relaxed text-deepsea/80">
+            逐項公開園區各設施的 GPS 座標、停車場步行時間、無障礙動線與照片拍攝進度，並標示每一筆資料屬於官方資料、公開地圖初值，或尚待現場量測。
+          </p>
+          <a
+            href="/field-check/"
+            class="mt-4 inline-block text-sm font-semibold text-harbor hover:underline"
+          >
+            看東石漁人碼頭實地查核進度 →
+          </a>
+        </article>
+
+        <article class="rounded-xl bg-white p-5 shadow-sm">
+          <h3 class="font-bold text-harbor">台語聲音導覽・六個故事點</h3>
+          <p class="mt-2 text-sm leading-relaxed text-deepsea/80">
+            彩霞大道入口、蚵殼館、親水區、大草坡、海邊木棧道與夕陽觀賞點六處的台語導覽稿與所在位置，走在園區裡可以一站一站對照著看。
+          </p>
+          <a
+            href="/audio-guide/"
+            class="mt-4 inline-block text-sm font-semibold text-harbor hover:underline"
+          >
+            看台語聲音導覽六個點 →
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 資料來源與查核（E-E-A-T） -->
+  <SourcesSection />
+</Base>

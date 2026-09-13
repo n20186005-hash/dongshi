@@ -71,7 +71,7 @@ function normalizeWeather(raw) {
     raw.current.is_day === 1,
   );
 
-  const daily = raw.daily.time.slice(0, 3).map((date, index) => {
+  const daily = raw.daily.time.slice(0, 7).map((date, index) => {
     const code = requiredNumber(raw.daily.weather_code?.[index], `daily.weather_code.${index}`);
     const [condition, icon] = describeWeather(code);
 
@@ -92,6 +92,10 @@ function normalizeWeather(raw) {
         raw.daily.precipitation_probability_max?.[index],
         `daily.precipitation_probability_max.${index}`,
       ),
+      precipitationSum: requiredNumber(
+        raw.daily.precipitation_sum?.[index],
+        `daily.precipitation_sum.${index}`,
+      ),
       maxWindGust: requiredNumber(
         raw.daily.wind_gusts_10m_max?.[index],
         `daily.wind_gusts_10m_max.${index}`,
@@ -101,15 +105,11 @@ function normalizeWeather(raw) {
     };
   });
 
-  if (daily.length < 3) throw new Error('Three-day forecast unavailable');
+  if (daily.length < 4) throw new Error('Multi-day forecast unavailable');
 
   return {
     location: '東石漁人碼頭',
     updatedAt: `${raw.current.time}:00+08:00`,
-    source: {
-      name: 'Open-Meteo',
-      url: 'https://open-meteo.com/',
-    },
     current: {
       condition: currentCondition,
       icon: currentIcon,
@@ -123,6 +123,7 @@ function normalizeWeather(raw) {
     },
     today: daily[0],
     daily,
+    forecast: daily,
   };
 }
 
@@ -136,10 +137,10 @@ function upstreamUrl() {
   );
   url.searchParams.set(
     'daily',
-    'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunset',
+    'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,uv_index_max,sunset',
   );
   url.searchParams.set('timezone', 'Asia/Taipei');
-  url.searchParams.set('forecast_days', '3');
+  url.searchParams.set('forecast_days', '7');
   return url;
 }
 
@@ -158,7 +159,7 @@ export async function onRequestGet(context) {
     const weather = normalizeWeather(await upstream.json());
     const response = Response.json(weather, {
       headers: {
-        'Cache-Control': 'public, max-age=900',
+        'Cache-Control': 'public, max-age=1800',
       },
     });
 

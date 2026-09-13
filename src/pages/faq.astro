@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
+import SourcesSection from '../components/SourcesSection.astro';
 
 const faqs: [string, string][] = [
   [
@@ -18,6 +19,10 @@ const faqs: [string, string][] = [
   [
     '什麼時間看夕陽最好？',
     '日落前 60–90 分鐘抵達最從容。夏季日落約 18:50、冬季約 17:15，各月時間見「夕陽」頁。',
+  ],
+  [
+    '東石潮汐時間怎麼查？看夕陽要先看潮汐嗎？',
+    '本站「潮汐」頁提供今日與未來三日的滿潮、乾潮時間與潮位趨勢。潮位高低會改變海面高度與灘地露出範圍，但不是安全依據；能不能靠近海邊要看風浪與天候。本站潮位為數值模式推算，實際狀況請以中央氣象署潮汐預報與現場公告為準。',
   ],
   [
     '有沒有廁所、淋浴與更衣空間？',
@@ -44,14 +49,29 @@ const faqs: [string, string][] = [
     '活動日會有交通管制與接駁調整，依現場指揮；散場請多留 30–60 分鐘，或日落後 20 分鐘內先離場避開車流。',
   ],
 ];
+
+// 麵包屑由 Base.astro 依 NAV 統一產生，此處只保留 FAQPage。
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
 ---
 
 <Base
   title="東石漁人碼頭常見問題：開放、停車、玩水、交通一次解答"
-  description="東石漁人碼頭十個最常見的問題：今天適合去嗎、戲水區有沒有開、車停哪裡、夕陽幾點、廁所沖洗在哪、帶小孩準備什麼、大眾運輸與雨天備案。"
+  description="東石漁人碼頭常見問題一次解答：今天適合去嗎、戲水區有沒有開、車停哪裡、夕陽幾點、潮汐怎麼查、廁所沖洗在哪、帶小孩準備什麼、大眾運輸與雨天備案。"
   path="/faq/"
 >
-  <PageHeader title="常見問題" subtitle="出發前最多人問的十件事。" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} slot="head" />
+
+  <PageHeader title="常見問題" subtitle="出發前最多人問的問題。" />
 
   <section class="mx-auto max-w-4xl px-4 py-10">
     <div class="space-y-3">
@@ -67,4 +87,30 @@ const faqs: [string, string][] = [
       }
     </div>
   </section>
+
+  <section class="mx-auto max-w-4xl px-4 pb-10">
+    <div class="rounded-xl bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-bold text-harbor">延伸閱讀</h2>
+      <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+        <li>
+          <a href="/today/" class="font-semibold text-harbor hover:underline"
+            >今天適合去嗎（天氣、風速與日落）</a
+          >
+        </li>
+        <li>
+          <a href="/tide/" class="font-semibold text-harbor hover:underline">今日潮汐：滿潮與乾潮時間</a>
+        </li>
+        <li>
+          <a href="/sunset/" class="font-semibold text-harbor hover:underline">夕陽時間與最佳位置</a>
+        </li>
+        <li>
+          <a href="/water-play/" class="font-semibold text-harbor hover:underline"
+            >戲水區開放時間與親子準備</a
+          >
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <SourcesSection />
 </Base>

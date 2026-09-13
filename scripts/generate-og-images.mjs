@@ -18,6 +18,8 @@ const pages = [
   ['audio-guide', '台語聲音導覽', '六個沿海故事點・錄音稿', 'oyster-farm.jpg', '#F08A4B'],
   ['sunset', '東石夕陽攻略', '每日自動日落時間・最佳位置', 'harbor-view.jpg', '#F08A4B'],
   ['faq', '常見問題', '開放・停車・玩水・交通一次解答', 'wharf-sunset.jpg', '#56B9D0'],
+  ['guide', '遊覽指南', '季節策略・分眾路線・訪客服務', 'boardwalk.jpg', '#7DC2A2'],
+  ['tide', '潮汐與海邊景觀', '今日滿潮乾潮時間與潮位趨勢', 'harbor-view.jpg', '#56B9D0'],
 ];
 
 const escapeXml = (text) =>

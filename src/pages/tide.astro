@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TideSection from '../components/TideSection.astro';
+import SourcesSection from '../components/SourcesSection.astro';
+import { ENTITY } from '../data/site';
+
+const basics: { title: string; text: string }[] = [
+  {
+    title: '一天兩次漲退',
+    text: '臺灣西海岸以「半日潮」為主，一天約有兩次滿潮與兩次乾潮，兩次滿潮之間大約相隔 12 小時 25 分。',
+  },
+  {
+    title: '潮時每日延後',
+    text: '潮汐跟著月球走，漲退潮時間每天約比前一天延後 50 分鐘左右，所以同一時間的海面高度天天不同。',
+  },
+  {
+    title: '大潮與小潮',
+    text: '朔（新月）、望（滿月）前後潮差最大，稱為大潮；上弦、下弦月前後潮差最小，稱為小潮。',
+  },
+  {
+    title: '潮差',
+    text: '單日最高與最低潮位之間的差距就是潮差。東石一帶屬於潮差較明顯的西海岸，單日潮差常見約 2 公尺上下，大潮期間更大、小潮期間較小。',
+  },
+];
+
+const views: { title: string; text: string }[] = [
+  {
+    title: '接近滿潮：海面較高、倒影明顯',
+    text: '海面接近堤頂、水面平穩時，較容易拍到完整的海面倒影與開闊的天際線，適合把木棧道與海面一起入鏡。',
+  },
+  {
+    title: '退潮時段：灘地與蚵棚紋理',
+    text: '退潮後近岸灘地露出，可看到蚵棚、竹架與消波塊構成的西海岸地景；光線斜射時紋理最清楚。',
+  },
+  {
+    title: '搭配日落時間',
+    text: '想拍夕陽請先確認當日日落時間，再回推抵達時間；潮位高低會改變前景，兩者一起看更好安排。',
+  },
+  {
+    title: '風浪比潮位更關鍵',
+    text: '拍照與散步的安全關鍵其實是風浪與天候，不是潮位高低。風大、長浪或颱風前後，請遠離海堤與消波塊。',
+  },
+];
+
+const safety: string[] = [
+  '本區非開放水域，請勿下水、游泳或跨越海堤護欄。',
+  '漲潮時灘地與消波塊濕滑且水深變化快，請勿行走其上。',
+  '留意長浪與突發大浪；颱風、豪雨或長浪期間請勿靠近海邊。',
+  '蚵棚、竹架與漁具為漁民作業設施，請勿攀爬、拉扯或破壞。',
+  '不撿拾活體貝類與潮間帶生物，垃圾自行帶走並做好分類。',
+  '帶幼童同行請全程牽緊，並避免在堤防邊緣停留。',
+];
+
+const limits: string[] = [
+  '本站潮位由數值模式推算（解析度約 8 公里），並非潮位站實測值。',
+  '數值基準為平均海平面，與臺灣官方潮位基準面不同，因此不可直接對照官方潮汐表數字。',
+  '滿潮、乾潮時間由逐時潮位轉折點細化推算，可能與官方預報相差數分鐘至十餘分鐘。',
+  '僅供行程規劃參考，不可作為航行、漁撈、施工或水域活動的安全依據。',
+  '實際狀況請以中央氣象署潮汐預報與現場公告為準。',
+];
+---
+
+<Base
+  title={`${ENTITY.fullName}潮汐｜今日滿潮乾潮時間、潮位趨勢與海邊景觀說明`}
+  description={`${ENTITY.fullName}（${ENTITY.city}）潮汐資訊：今日與未來三日的滿潮、乾潮時間、潮位趨勢圖，以及看懂漲退潮、潮差、大潮小潮的說明，並整理潮汐與景觀拍照、海邊安全的注意事項。`}
+  path="/tide/"
+>
+  <PageHeader
+    title="潮汐與海邊景觀"
+    subtitle="今日滿潮、乾潮時間與潮位趨勢；看懂漲退潮，安排看海、散步與拍照的時間。"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <TideSection />
+
+    <p class="mt-4 text-sm leading-relaxed text-deepsea/75">
+      潮汐會影響海面高度與灘地露出範圍，但真正決定能不能靠近海邊的是風浪與天候。出發前建議一併查看<a
+        href="/today/"
+        class="font-semibold text-harbor hover:underline">今日狀況</a
+      >與<a href="/sunset/" class="font-semibold text-harbor hover:underline">日落時間</a>。
+    </p>
+  </section>
+
+  <!-- 潮汐怎麼看 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">潮汐怎麼看：四個基本觀念</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+        不需要懂天文學，只要掌握下面四個觀念，就能看懂上方的潮位曲線與漲退潮時間。
+      </p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {
+          basics.map((item) => (
+            <div class="rounded-xl bg-white p-5 shadow-sm">
+              <h3 class="font-bold text-harbor">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-deepsea/80">{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-4 text-xs leading-relaxed text-deepsea/55">
+        潮差數值為概略範圍，會隨大潮、小潮、季節與氣象條件變動。
+      </p>
+    </div>
+  </section>
+
+  <!-- 潮汐與景觀 -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-2xl font-bold">潮汐與景觀、拍照的關係</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+      同一處海岸，漲潮與退潮看起來是兩個不同的地方。以下是不同潮位時比較容易看到、拍到的畫面。
+    </p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      {
+        views.map((item) => (
+          <div class="rounded-xl border-l-4 border-sunset bg-white p-5 shadow-sm">
+            <h3 class="font-bold text-harbor">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-deepsea/80">{item.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 安全與環境 -->
+  <section class="bg-white/60">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold">海邊安全與環境提醒</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+        東石漁人碼頭是漁港與遊憩園區並存的濱海空間，海堤外側為作業與自然海岸，請以安全為第一考量。
+      </p>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        {
+          safety.map((item) => (
+            <li class="rounded-lg bg-white p-4 text-sm leading-relaxed text-deepsea/85 shadow-sm">
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4 text-sm text-deepsea/70">
+        設施位置與動線請見<a href="/facilities/" class="font-semibold text-harbor hover:underline"
+          >園區設施</a
+        >；帶小孩的準備清單請見<a href="/water-play/" class="font-semibold text-harbor hover:underline"
+          >戲水區攻略</a
+        >。
+      </p>
+    </div>
+  </section>
+
+  <!-- 資料說明 -->
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-2xl font-bold">資料說明與使用限制</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/75">
+      為了避免誤用，這裡說明本站潮位數據的來源特性與適用範圍。
+    </p>
+    <ul class="mt-6 space-y-2">
+      {
+        limits.map((item) => (
+          <li class="rounded-lg bg-white p-4 text-sm leading-relaxed text-deepsea/85 shadow-sm">
+            {item}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-4 text-sm leading-relaxed text-deepsea/75">
+      與潮汐相關的行程安排，可搭配<a
+        href="/guide/"
+        class="font-semibold text-harbor hover:underline">遊覽指南</a
+      >的季節策略與分眾路線一起使用。
+    </p>
+  </section>
+
+  <!-- 資料來源與查核（E-E-A-T） -->
+  <SourcesSection />
+</Base>

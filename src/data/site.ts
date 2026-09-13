@@ -5,13 +5,91 @@ export const SITE = {
   // Google Analytics 4 衡量 ID（由 gtag.js 片段提供）
   gaId: 'G-HXM22WWPKP',
   tagline: '吹海風、玩水、看夕陽，出發前先看完整資訊。',
-  address: '嘉義縣東石鄉彩霞大道420號',
+  address: '614 嘉義縣東石鄉東石村彩霞大道420號',
   phone: '05-3621855',
   // 交通部觀光署景點資料座標；園內各設施座標另見實地查核頁。
   geo: { lat: 23.448865, lng: 120.13533 },
   mapsUrl:
     'https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E7%9F%B3%E6%BC%81%E4%BA%BA%E7%A2%BC%E9%A0%AD',
 };
+
+/**
+ * 單景點 SEO 實體綁定資料。
+ * 在使用者提供的「單景點 SEO 實體綁定配置變數表」中，本物件即為各 {{}} 佔位符的實際值。
+ */
+export const ENTITY = {
+  fullName: '東石漁人碼頭',
+  fullNameEn: "Dongshi Fisherman's Wharf",
+  shortName: '東石漁人碼頭',
+  shortNameEn: 'Dongshi Wharf',
+  city: '東石鄉',
+  cityEn: 'Dongshi Township',
+  village: '東石村',
+  stateProvince: '嘉義縣',
+  stateProvinceEn: 'Chiayi County',
+  country: '台灣',
+  countryEn: 'Taiwan',
+  countryCode: 'TW',
+  postalCode: '614',
+  latitude: 23.448865,
+  longitude: 120.13533,
+  streetAddress: '東石村彩霞大道420號',
+  fullAddress: '614 嘉義縣東石鄉東石村彩霞大道420號',
+  mapsShareUrl: 'https://maps.app.goo.gl/cwuPdAcigeVDtjYC6',
+  mapsEmbedSrc:
+    'https://www.google.com/maps?q=23.448865,120.13533&hl=zh-TW&z=15&output=embed',
+  govtTourismUrl: 'https://www.swcoast-nsa.gov.tw/zh-tw/attraction/details/35',
+  govtTourismName: '交通部觀光署雲嘉南濱海國家風景區管理處',
+  localGovUrl: 'https://www.tbocc.gov.tw/',
+  localGovName: '嘉義縣文化觀光局',
+  nearbyLandmark1: '東石漁港',
+  nearbyLandmark2: '鰲鼓溼地森林園區',
+} as const;
+
+/**
+ * Google 商家資訊（評分、評論數與類別）。
+ * 使用者提供之最新數據；頁面須同步顯示並註明來源與資料時間。
+ */
+export const GOOGLE_REVIEW = {
+  rating: 4.2,
+  reviewCount: 23147,
+  category: 'Fishing pier',
+  categoryZh: '漁港／濱海景點',
+  sourceUrl: 'https://maps.app.goo.gl/cwuPdAcigeVDtjYC6',
+  sourceName: 'Google 地圖商家資訊',
+  updated: '2026-09-13',
+  updatedLabel: '2026 年 9 月',
+} as const;
+
+export interface Source {
+  name: string;
+  url: string;
+  note: string;
+}
+
+/** 資料來源（E-E-A-T：公開官方資料、Google 商家資訊、氣象資料與照片授權）。 */
+export const SOURCES: Source[] = [
+  {
+    name: 'Google 地圖 東石漁人碼頭商家資訊',
+    url: GOOGLE_REVIEW.sourceUrl,
+    note: `評分 ${GOOGLE_REVIEW.rating} 星、${GOOGLE_REVIEW.reviewCount.toLocaleString('en-US')} 則評論、類別「${GOOGLE_REVIEW.category}」，以及地址與電話（資料時間：${GOOGLE_REVIEW.updatedLabel}）。`,
+  },
+  {
+    name: ENTITY.govtTourismName,
+    url: ENTITY.govtTourismUrl,
+    note: '東石漁人碼頭官方景點介紹、園區設施與濱海遊憩資訊。',
+  },
+  {
+    name: ENTITY.localGovName,
+    url: ENTITY.localGovUrl,
+    note: '水舞區開放時段、地方活動與交通管制公告。',
+  },
+  {
+    name: 'Wikimedia Commons 創用 CC 圖庫',
+    url: 'https://commons.wikimedia.org/',
+    note: '部分實景照片之授權來源，作者與授權標示於各圖說。',
+  },
+];
 
 export const NAV = [
   { href: '/today/', label: '今日狀況' },
@@ -22,7 +100,19 @@ export const NAV = [
   { href: '/map/', label: '園區地圖' },
   { href: '/facilities/', label: '設施' },
   { href: '/sunset/', label: '夕陽' },
+  { href: '/tide/', label: '潮汐' },
+  { href: '/guide/', label: '遊覽指南' },
   { href: '/faq/', label: '常見問題' },
+] as const;
+
+/**
+ * 次要頁面：內容屬查核紀錄與在地聲音等支援性主題，
+ * 不放入主導覽以免導覽過長，但由 Base.astro 統一渲染為頁尾連結與麵包屑名稱，
+ * 確保每一頁都有連到它們，不會成為只有 sitemap 才知道的孤島頁。
+ */
+export const SECONDARY_PAGES = [
+  { href: '/field-check/', label: '實地查核' },
+  { href: '/audio-guide/', label: '台語聲音導覽' },
 ] as const;
 
 /** 人工維護的簡要狀態；天氣由 /api/weather 自動取得。 */
@@ -47,7 +137,7 @@ export interface Photo {
 export const PHOTOS = {
   hero: {
     src: '/images/hero.jpg',
-    alt: '東石漁人碼頭親水區全景：沙池、虎鯨雕塑、涼亭與白色遊客中心建築',
+    alt: '東石漁人碼頭（嘉義縣東石鄉，台灣）親水區全景：沙池、虎鯨雕塑、涼亭與白色遊客中心建築',
     caption: '親水區與沙池全景，後方為遊客服務中心與商店街',
     author: 'Mk2010',
     license: 'CC BY-SA 4.0',

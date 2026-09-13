@@ -1,0 +1,29 @@
+---
+import { SOURCES } from '../data/site';
+---
+
+<section class="border-t border-shell bg-white/70">
+  <div class="mx-auto max-w-6xl px-4 py-10">
+    <h2 class="text-2xl font-bold">資料來源與查核</h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-deepsea/70">
+      本站為獨立非官方導覽網站，內容由公開官方資料、Google 商家資訊與現場查核彙整，並標示資料時間。開放時間、活動與設施狀況請以主管機關及現場公告為準。
+    </p>
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+      {
+        SOURCES.map((source) => (
+          <li class="rounded-lg bg-white p-4 shadow-sm">
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-harbor hover:underline"
+            >
+              {source.name}
+            </a>
+            <p class="mt-1 text-xs leading-relaxed text-deepsea/70">{source.note}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

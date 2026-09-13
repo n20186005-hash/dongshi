@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "astro dev",
     "dev:cloudflare": "npm run build && wrangler pages dev dist",
-    "build": "npm run og:generate && astro build",
+    "build": "npm run og:generate && npm run pwa:icons && astro build",
     "check": "astro check",
     "og:generate": "node scripts/generate-og-images.mjs",
+    "pwa:icons": "node scripts/generate-pwa-icons.mjs",
     "preview": "astro preview",
     "typegen:worker": "wrangler types"
   },

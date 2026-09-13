@@ -1,0 +1,38 @@
+---
+import { ENTITY, GOOGLE_REVIEW } from '../data/site';
+
+const { rating, reviewCount, category, sourceUrl, sourceName, updatedLabel } = GOOGLE_REVIEW;
+const rounded = Math.round(rating * 2) / 2;
+const stars = [1, 2, 3, 4, 5];
+---
+
+<div class="rounded-xl border border-shell bg-white p-4 shadow-sm">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <span class="text-2xl font-bold text-sunset">{rating.toFixed(1)}</span>
+    <span class="flex items-center gap-0.5" role="img" aria-label={`Google 評分 ${rating} 分，滿分 5 分`}>
+      {
+        stars.map((n) => (
+          <svg
+            viewBox="0 0 20 20"
+            class:list={['h-4 w-4', n <= rounded ? 'text-sunset' : 'text-shell']}
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M10 1.6l2.47 5 5.53.8-4 3.9.94 5.5L10 14.2l-4.94 2.6.94-5.5-4-3.9 5.53-.8z" />
+          </svg>
+        ))
+      }
+    </span>
+    <span class="text-sm font-semibold text-deepsea/85"
+      >{reviewCount.toLocaleString('en-US')} 則 Google 評論</span
+    >
+  </div>
+  <p class="mt-2 text-xs leading-relaxed text-deepsea/60">
+    評分類別：{category}（{ENTITY.fullNameEn}）。來源：<a
+      href={sourceUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="underline hover:text-harbor">{sourceName}</a
+    >，資料時間 {updatedLabel}。評分由 Google 使用者提供，本站不具管理權，僅同步顯示並註明來源。
+  </p>
+</div>
