@@ -6,7 +6,7 @@ export const SITE = {
   gaId: 'G-HXM22WWPKP',
   tagline: '吹海風、玩水、看夕陽，出發前先看完整資訊。',
   address: '614 嘉義縣東石鄉東石村彩霞大道420號',
-  phone: '05-3621855',
+  phone: '+886 5 362 1855',
   // 交通部觀光署景點資料座標；園內各設施座標另見實地查核頁。
   geo: { lat: 23.448865, lng: 120.13533 },
   mapsUrl:
@@ -33,6 +33,7 @@ export const ENTITY = {
   postalCode: '614',
   latitude: 23.448865,
   longitude: 120.13533,
+  plusCode: 'C4XP+G4',
   streetAddress: '東石村彩霞大道420號',
   fullAddress: '614 嘉義縣東石鄉東石村彩霞大道420號',
   mapsShareUrl: 'https://maps.app.goo.gl/cwuPdAcigeVDtjYC6',
@@ -52,7 +53,7 @@ export const ENTITY = {
  */
 export const GOOGLE_REVIEW = {
   rating: 4.2,
-  reviewCount: 23147,
+  reviewCount: 23188,
   category: 'Fishing pier',
   categoryZh: '漁港／濱海景點',
   sourceUrl: 'https://maps.app.goo.gl/cwuPdAcigeVDtjYC6',
@@ -120,6 +121,38 @@ export const STATUS = {
   parking: { label: '停車', state: '一般' },
   event: { label: '活動', state: '無' },
 };
+
+/**
+ * 停車場資訊（人工整理，附查核日期）。
+ * 收費與開放狀態可能隨主管機關或現場公告調整，故標註核實時間，並以現場告示為準。
+ */
+export const PARKING = {
+  verified: '2026-09',
+  feeNote: '目前園區停車為免費開放（以現場公告為準）；大型活動日可能實施交通管制與接駁調整。',
+  lots: [
+    {
+      type: '汽車停車場',
+      location: '彩霞大道園區入口旁（導航設「東石漁人碼頭」或下方 Google 地圖連結）',
+      fee: '免費',
+      walkToWater: '至親水區約 320 公尺，步行約 5 分鐘',
+      tip: '假日傍晚（16:00 後）最壅塞，建議提早抵達或往外圍找路邊合法停車。',
+    },
+    {
+      type: '機車停車區',
+      location: '園區入口周邊',
+      fee: '免費',
+      walkToWater: '至親水區約 200–300 公尺',
+      tip: '機車進出較彈性，活動日也相對好停。',
+    },
+    {
+      type: '大客車',
+      location: '入口周邊指定區域',
+      fee: '請依現場指揮',
+      walkToWater: '下客後依指引停放',
+      tip: '團體出遊請先與司機確認下客點。',
+    },
+  ],
+} as const;
 
 export interface Photo {
   src: string;

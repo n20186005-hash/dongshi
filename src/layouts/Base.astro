@@ -321,12 +321,17 @@ const breadcrumb = breadcrumbName
           const template = list.querySelector<HTMLElement>('[data-forecast-skeleton]');
           if (!template) return;
 
+          // 移除建置期已預渲染的日期卡片，避免與即時資料重複。
+          list.querySelectorAll('[data-forecast-day]').forEach((node) => node.remove());
+          list.querySelector('[data-forecast-status]')?.remove();
+
           const fragment = document.createDocumentFragment();
           forecast.forEach((day) => {
             const node = template.cloneNode(true) as HTMLElement;
             node.removeAttribute('hidden');
             node.classList.remove('hidden');
             node.removeAttribute('data-forecast-skeleton');
+            node.setAttribute('data-forecast-day', '');
 
             const setField = (key: string, text: string) => {
               const target = node.querySelector<HTMLElement>(`[data-fd="${key}"]`);
@@ -342,17 +347,20 @@ const breadcrumb = breadcrumbName
             fragment.appendChild(node);
           });
 
-          list.querySelector('[data-forecast-status]')?.remove();
           list.appendChild(fragment);
         });
       };
 
+      const isWeatherPlaceholder = (text: string) =>
+        text.includes('正在取得') || text.includes('正在計算') || text === '';
+
       const showWeatherError = () => {
+        // 若建置期已預渲染真實資料，則保留不覆寫；僅把仍顯示佔位符的欄位標為無法取得。
         document.querySelectorAll<HTMLElement>('[data-weather-field]').forEach((element) => {
-          element.textContent = '暫時無法取得';
+          if (isWeatherPlaceholder(element.textContent ?? '')) element.textContent = '暫時無法取得';
         });
         document.querySelectorAll<HTMLElement>('[data-weather-updated]').forEach((element) => {
-          element.textContent = '天氣資料暫時無法取得';
+          if (isWeatherPlaceholder(element.textContent ?? '')) element.textContent = '天氣資料暫時無法取得';
         });
         document.querySelectorAll<HTMLElement>('[data-forecast-status]').forEach((element) => {
           element.textContent = '未來天氣暫時無法取得，請稍後再試。';

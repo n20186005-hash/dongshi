@@ -6,6 +6,13 @@ import SourcesSection from '../components/SourcesSection.astro';
 import WeeklyForecast from '../components/WeeklyForecast.astro';
 import TideSection from '../components/TideSection.astro';
 import { SITE, PHOTOS, STATUS, ENTITY } from '../data/site';
+import { getServerWeather, buildWeatherFields, formatUpdated } from '../lib/weather';
+
+const homeWeather = await getServerWeather();
+const homeFields = homeWeather ? buildWeatherFields(homeWeather) : null;
+const homeUpdated = homeWeather ? formatUpdated(homeWeather.updatedAt) : '';
+const homeVal = (field: keyof NonNullable<typeof homeFields>) =>
+  homeFields ? homeFields[field] : '暫時無法取得';
 
 const quickCards = [
   {
@@ -52,11 +59,11 @@ interface TodayRow {
 }
 
 const todayRows: TodayRow[] = [
-  { label: '天氣', value: '正在取得最新天氣…', weatherField: 'summary' },
-  { label: '降雨機率', value: '正在取得最新天氣…', weatherField: 'precipitationProbability' },
-  { label: '風速', value: '正在取得最新天氣…', weatherField: 'windSpeed' },
-  { label: '紫外線', value: '正在取得最新天氣…', weatherField: 'uvIndex' },
-  { label: '日落時間', value: '正在計算…', weatherField: 'sunset' },
+  { label: '天氣', value: homeVal('summary'), weatherField: 'summary' },
+  { label: '降雨機率', value: homeVal('precipitationProbability'), weatherField: 'precipitationProbability' },
+  { label: '風速', value: homeVal('windSpeed'), weatherField: 'windSpeed' },
+  { label: '紫外線', value: homeVal('uvIndex'), weatherField: 'uvIndex' },
+  { label: '日落時間', value: homeVal('sunset'), weatherField: 'sunset' },
   { label: '建議抵達', value: '日落前 60–90 分鐘' },
   { label: '活動', value: STATUS.event.state },
   { label: '停車', value: STATUS.parking.state },
@@ -161,8 +168,8 @@ const jsonLd = [
 ---
 
 <Base
-  title={`${ENTITY.fullName}（${ENTITY.stateProvince}${ENTITY.city}）｜停車、玩水、夕陽、交通完整指南`}
-  description={`${ENTITY.fullName}（${ENTITY.fullNameEn}）位於${ENTITY.stateProvince}${ENTITY.city}，是免費開放的西海岸漁港園區。整理今日天氣、戲水區開放時間、停車場、園區地圖、夕陽時間、交通、廁所與親子注意事項。`}
+  title="東石漁人碼頭攻略2026｜停車、戲水區開放時間、夕陽與交通"
+  description="東石漁人碼頭旅遊攻略，整理嘉義東石漁港停車場、戲水池開放時間、夕陽觀賞位置、交通導航與親子設施。出發前先查詢最新公告及天氣資訊。"
   path="/"
 >
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} slot="head" />
@@ -253,7 +260,7 @@ const jsonLd = [
   <section class="mx-auto max-w-6xl px-4 py-12">
     <h2 class="text-2xl font-bold">今日適合去嗎</h2>
     <p class="mt-2 text-sm text-deepsea/70">
-      <span data-weather-updated>正在取得最新天氣…</span>・天氣與日落時間每日自動更新，設施狀態以官方與現場公告為準。
+      <span data-weather-updated>{homeUpdated || '天氣資料暫時無法取得，請稍後再試。'}</span>・天氣與日落時間每日自動更新，設施狀態以官方與現場公告為準。
     </p>
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div class="overflow-hidden rounded-xl bg-white shadow">
@@ -295,7 +302,7 @@ const jsonLd = [
       </div>
     </div>
 
-    <WeeklyForecast class="mt-8" />
+    <WeeklyForecast class="mt-8" forecast={homeWeather?.forecast ?? null} />
 
     <TideSection variant="compact" class="mt-8" />
   </section>

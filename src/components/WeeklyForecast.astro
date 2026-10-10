@@ -1,21 +1,51 @@
 ---
+import type { ServerWeatherDay } from '../lib/weather';
+
 interface Props {
   class?: string;
   title?: string;
+  forecast?: ServerWeatherDay[] | null;
 }
 
-const { class: className = '', title = '未來一週天氣' } = Astro.props;
+const { class: className = '', title = '未來一週天氣', forecast = null } = Astro.props;
 const skeletonDays = Array.from({ length: 7 });
+const hasServer = Array.isArray(forecast) && forecast.length > 0;
 ---
 
 <section class={`rounded-xl bg-white p-5 shadow ${className}`} aria-labelledby="weekly-forecast-title">
   <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
     <h3 id="weekly-forecast-title" class="text-lg font-bold text-harbor">{title}</h3>
-    <p class="text-xs text-deepsea/60">每日自動更新，出門前再看一次。</p>
+    <p class="text-xs text-deepsea/60">建置時預取、瀏覽器載入後自動刷新；出門前再看一次。</p>
   </div>
 
   <div data-forecast-list class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-    <p data-forecast-status class="col-span-full text-sm text-deepsea/60">正在取得未來一週天氣…</p>
+    {
+      hasServer ? (
+        forecast.map((day) => (
+          <div
+            data-forecast-day
+            class="rounded-lg border border-shell bg-shell/40 p-3 text-center"
+          >
+            <p data-fd="label" class="text-xs font-semibold text-harbor">
+              {day.label}
+            </p>
+            <p data-fd="icon" class="mt-1 text-2xl leading-none">
+              {day.icon}
+            </p>
+            <p data-fd="condition" class="mt-1 text-xs leading-relaxed text-deepsea/85">
+              {day.condition}
+            </p>
+            <p class="mt-1 text-sm font-semibold">
+              <span data-fd="max">{Math.round(day.maxTemperature)}°</span>
+              <span class="font-normal text-deepsea/60">/ <span data-fd="min">{Math.round(day.minTemperature)}°</span></span>
+            </p>
+            <p data-fd="rain" class="mt-1 text-xs text-deepsea/60">降雨 {Math.round(day.precipitationProbability)}%</p>
+          </div>
+        ))
+      ) : (
+        <p data-forecast-status class="col-span-full text-sm text-deepsea/60">正在取得未來一週天氣…</p>
+      )
+    }
     {
       skeletonDays.map(() => (
         <div
