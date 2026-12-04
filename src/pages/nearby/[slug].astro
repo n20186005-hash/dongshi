@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import { visitPlans } from '../../data/nearby-planning';
 import { nearby } from '../../data/nearby';
 
 export function getStaticPaths() {
@@ -8,7 +9,13 @@ export function getStaticPaths() {
 }
 
 const { place } = Astro.props;
+const plan = visitPlans[place.id];
+if (!plan) throw new Error(`Missing itinerary information for ${place.slug}`);
+
 const faq = [
+  { question: '第一次到訪要預留多久？', answer: `建議安排${plan.duration}。時間為現地停留估算，交通另計。` },
+  { question: '同行者需要留意哪些路況或參觀細節？', answer: plan.companions },
+  { question: '怎麼接續同一天的周邊行程？', answer: plan.pairing },
   { question: place.visit.question, answer: place.visit.answer },
   { question: `${place.name}幾點可以到訪？`, answer: place.hours },
   { question: `參觀${place.name}要買門票嗎？`, answer: place.admission },
@@ -29,7 +36,13 @@ const schema = {
 ---
 <Base title={`${place.name}｜開放時間、交通與遊覽路線`} description={place.intro} path={path} ogImage={place.image} showPierSchema={false}>
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
-  <PageHeader title={place.name} subtitle={place.hours} />
+  <PageHeader title={place.name} subtitle={plan.tagline}>
+    <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <span>開放時間：{place.hours}</span>
+      <a href={place.map} class="underline">查看{place.name}地圖</a>
+      <a href="#reviews" class="underline">評分與遊客評價</a>
+    </p>
+  </PageHeader>
   <article class="mx-auto max-w-4xl space-y-8 px-4 py-10">
     <section class="rounded-xl bg-white p-5 shadow" aria-labelledby="about-attraction">
       <h2 id="about-attraction" class="text-2xl font-bold">關於{place.name}</h2>
@@ -46,23 +59,37 @@ const schema = {
       <img src={place.image} alt={place.name} class="aspect-video w-full rounded-xl object-cover" />
       <figcaption class="mt-2 text-sm">照片來源：<a href={place.guide} class="underline">雲嘉南濱海國家風景區</a></figcaption>
     </figure>
-    <p>{place.intro}</p>
-    <section class="rounded-xl bg-white p-5 shadow">
-      <h2 class="text-xl font-bold">基本資訊與營運聯絡</h2>
-      <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        <dt>地址</dt><dd>{place.address}</dd>
-        <dt>聯絡窗口</dt><dd>{place.contact}{place.phone && <> · <a href={`tel:${place.phone}`}>{place.phone}</a></>}</dd>
-        <dt>開放時間</dt><dd>{place.hours}</dd>
-        <dt>門票與費用</dt><dd>{place.admission}</dd>
-      </dl>
-    </section>
-    <section class="space-y-2">
-      <h2 class="text-xl font-bold">景點特色與觀察重點</h2>
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold">探索{place.name}</h2>
+      <p>{place.intro}</p>
+      <h3 class="text-lg font-semibold">遊覽建議</h3>
+      <p>{place.visit.tip}</p>
+      <p>{plan.companions}</p>
+      <h3 class="text-lg font-semibold">景點特色</h3>
       <p>{place.feature}</p>
-      <p>{place.visit.observation}</p>
     </section>
-    <section><h2 class="text-xl font-bold">遊覽建議</h2><p>{place.visit.tip}</p></section>
+    <section aria-labelledby="essential-info" class="rounded-xl bg-white p-5 shadow">
+      <h2 id="essential-info" class="text-xl font-bold">景點基本資訊</h2>
+      <table class="mt-3 w-full text-sm">
+        <tbody class="divide-y">
+          <tr><th scope="row" class="w-28 py-2 pr-3 text-left">景點名稱</th><td>{place.name}</td></tr>
+          <tr><th scope="row" class="py-2 pr-3 text-left">地址或位置</th><td>{place.address}</td></tr>
+          <tr><th scope="row" class="py-2 pr-3 text-left">建議停留</th><td>{plan.duration}</td></tr>
+          <tr><th scope="row" class="py-2 pr-3 text-left">聯絡窗口</th><td>{place.contact}{place.phone && <> · <a class="underline" href={`tel:${place.phone}`}>{place.phone}</a></>}</td></tr>
+          <tr><th scope="row" class="py-2 pr-3 text-left">開放時間</th><td><a href="#opening" class="underline">{place.hours}</a></td></tr>
+          <tr><th scope="row" class="py-2 pr-3 text-left">門票與費用</th><td><a href="#admission" class="underline">{place.admission}</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="opening"><h2 class="text-xl font-bold">開放時間</h2><p>{place.hours}</p></section>
+    <section id="admission"><h2 class="text-xl font-bold">門票與費用</h2><p>{place.admission}</p></section>
     <section><h2 class="text-xl font-bold">交通方式</h2><p>{place.access}</p></section>
+    <section class="space-y-2">
+      <h2 class="text-xl font-bold">發現景點魅力</h2>
+      <p>{place.visit.observation}</p>
+      <h3 class="text-lg font-semibold">順遊安排</h3>
+      <p>{plan.pairing}</p>
+    </section>
     <section>
       <h2 class="text-xl font-bold">遊覽路線</h2>
       <ol class="list-decimal pl-6">{place.route.map((step) => <li>{step}</li>)}</ol>
@@ -80,6 +107,22 @@ const schema = {
         ))}
       </section>
     )}
+    <section>
+      <h2 class="text-xl font-bold">住宿建議</h2>
+      <p>可將{plan.stay}作為過夜落腳區域。訂房前先對照次日第一站的位置；自駕可查停車條件，搭車則先確認住宿到轉乘站或集合點的接駁方式。</p>
+      <p class="mt-2"><a href="https://www.taiwanstay.net.tw/" class="underline">在臺灣旅宿網查詢合法旅宿</a></p>
+    </section>
+    <section id="reviews" class="scroll-mt-28">
+      <h2 class="text-xl font-bold">遊客評價</h2>
+      <p><a href={place.map} class="underline">在 Google 地圖查看{place.name}的即時評分、評論與訪客照片</a></p>
+    </section>
+    <section class="space-y-2">
+      <h2 class="text-xl font-bold">交通指南</h2>
+      <p>{place.address}</p>
+      <p><a href={place.map} class="underline">開啟{place.name}的 Google 地圖</a></p>
+      {place.coordinateMap && <p><a href={place.coordinateMap} class="underline">查看官方公布的景點座標</a></p>}
+      <p><a href="https://www.swcoast-nsa.gov.tw/zh-tw/traffic/transport" class="underline">查詢雲嘉南濱海交通資訊</a> · <a href="/transportation/" class="underline">東石漁人碼頭交通指南</a></p>
+    </section>
     <section class="space-y-3">
       <h2 class="text-xl font-bold">常見問答</h2>
       {faq.map(({ question, answer }) => (
@@ -89,6 +132,6 @@ const schema = {
         </details>
       ))}
     </section>
-    <section><h2 class="text-xl font-bold">遊客評價</h2><p><a href={place.map} class="underline">在 Google 地圖查看最新評分與留言</a></p></section>
+    <p><a href="/nearby/" class="font-semibold underline">更多周邊專頁</a></p>
   </article>
 </Base>

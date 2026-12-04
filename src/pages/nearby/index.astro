@@ -11,8 +11,13 @@ const groups = districts.map((district) => ({
 ---
 <Base title="東石漁人碼頭周邊景點｜東石、布袋、朴子、口湖與北門" description="從東石漁人碼頭出發，按地區查找濕地、鹽田、漁港、廟宇與文化展館的交通和遊覽路線。" path="/nearby/">
   <PageHeader title="東石漁人碼頭周邊景點" subtitle="從東石濕地與漁村出發，往布袋看鹽田、逛漁市，或安排朴子、口湖與北門行程。" />
-  {groups.map(({ district, places }) => (
-    <section class="mx-auto max-w-6xl px-4 py-8">
+  <nav aria-label="依地區瀏覽周邊專頁" class="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-4 pt-6">
+    {groups.map(({ district, places }, index) => (
+      <a href={`#district-${index + 1}`} class="font-semibold text-harbor underline">{district}（{places.length}）</a>
+    ))}
+  </nav>
+  {groups.map(({ district, places }, index) => (
+    <section id={`district-${index + 1}`} class="mx-auto max-w-6xl scroll-mt-28 px-4 py-8">
       <h2 class="mb-4 text-2xl font-bold">{district}</h2>
       <div class="grid gap-6 md:grid-cols-3">
         {places.map((place) => (
