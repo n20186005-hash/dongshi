@@ -8,9 +8,10 @@ interface Props {
   description: string;
   path?: string;
   ogImage?: string;
+  showPierSchema?: boolean;
 }
 
-const { title, description, path = '/', ogImage } = Astro.props;
+const { title, description, path = '/', ogImage, showPierSchema = true } = Astro.props;
 const OG_IMAGES: Record<string, string> = {
   '/': '/images/og/home.png',
   '/today/': '/images/og/today.png',
@@ -82,7 +83,7 @@ const breadcrumb = breadcrumbName
     <meta name="twitter:image" content={ogImageUrl} />
 
     {/* 單景點實體綁定結構化資料（TouristAttraction / WebSite / Organization） */}
-    <AttractionSchema />
+    {showPierSchema && <AttractionSchema />}
 
     {/* 全站統一麵包屑結構化資料（首頁除外） */}
     {breadcrumb && (
