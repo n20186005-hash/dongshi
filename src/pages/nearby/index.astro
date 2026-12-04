@@ -2,18 +2,29 @@
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { nearby } from '../../data/nearby';
+
+const districts = ['東石', '布袋', '朴子', '口湖', '北門'];
+const groups = districts.map((district) => ({
+  district,
+  places: nearby.filter((place) => place.address.includes(district)),
+}));
 ---
-<Base title="東石漁人碼頭周邊景點｜東石聚落與四股" description="從東石漁人碼頭順遊朴子溪河口、紅樹林生態公園、白水湖、洲南鹽場與布袋觀光漁市。" path="/nearby/">
-  <PageHeader title="東石漁人碼頭周邊景點" subtitle="走訪東石聚落、四股魚塭與朴子溪河口，也可沿海往布袋看鹽田、逛漁市。" />
-  <section class="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-3" aria-label="周邊景點">
-    {nearby.map((place) => (
-      <article class="overflow-hidden rounded-xl bg-white shadow">
-        <img src={place.image} alt={place.name} class="aspect-video w-full object-cover" loading="lazy" />
-        <div class="p-5">
-          <h2 class="text-xl font-bold"><a href={`/nearby/${place.slug}/`} class="underline">{place.name}</a></h2>
-          <p class="mt-2">{place.intro}</p>
-        </div>
-      </article>
-    ))}
-  </section>
+<Base title="東石漁人碼頭周邊景點｜東石、布袋、朴子、口湖與北門" description="從東石漁人碼頭出發，按地區查找濕地、鹽田、漁港、廟宇與文化展館的交通和遊覽路線。" path="/nearby/">
+  <PageHeader title="東石漁人碼頭周邊景點" subtitle="從東石濕地與漁村出發，往布袋看鹽田、逛漁市，或安排朴子、口湖與北門行程。" />
+  {groups.map(({ district, places }) => (
+    <section class="mx-auto max-w-6xl px-4 py-8">
+      <h2 class="mb-4 text-2xl font-bold">{district}</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        {places.map((place) => (
+          <article class="overflow-hidden rounded-xl bg-white shadow">
+            <img src={place.image} alt={place.name} class="aspect-video w-full object-cover" loading="lazy" />
+            <div class="p-5">
+              <h3 class="text-xl font-bold"><a href={`/nearby/${place.slug}/`} class="underline">{place.name}</a></h3>
+              <p class="mt-2">{place.intro}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
 </Base>

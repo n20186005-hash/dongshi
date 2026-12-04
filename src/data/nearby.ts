@@ -1,3 +1,5 @@
+import { coastalAttractions } from './coastal-attractions';
+
 const source = 'https://www.swcoast-nsa.gov.tw';
 
 export const nearby = [
@@ -89,9 +91,11 @@ export const nearby = [
     etiquette: '濕滑處放慢腳步，站在攤邊詢價，讓出通道給搬貨與其他遊客。',
     viewpoint: '從入口側拍攤位排列與市場招牌；近拍攤販或料理過程前先問一聲。',
   },
+  ...coastalAttractions,
 ].map((place) => ({
   ...place,
   guide: `${source}/zh-tw/attraction/details/${place.id}`,
   image: `${source}/image/${place.photo}/`,
+  reviewMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' ' + place.address)}`,
   map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.pin ?? (place.name + ' ' + place.address))}`,
 }));
