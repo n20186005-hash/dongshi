@@ -1,4 +1,13 @@
+import { visitDetails } from './nearby-visit';
 import { coastalAttractions } from './coastal-attractions';
+
+const supplementaryPhotos: Record<number, number[]> = {
+  37: [2430],
+  39: [36373],
+  47: [54040],
+  301: [36545],
+  1650: [42212],
+};
 
 const source = 'https://www.swcoast-nsa.gov.tw';
 
@@ -92,10 +101,20 @@ export const nearby = [
     viewpoint: '從入口側拍攤位排列與市場招牌；近拍攤販或料理過程前先問一聲。',
   },
   ...coastalAttractions,
-].map((place) => ({
-  ...place,
-  guide: `${source}/zh-tw/attraction/details/${place.id}`,
-  image: `${source}/image/${place.photo}/`,
-  reviewMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' ' + place.address)}`,
-  map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.pin ?? (place.name + ' ' + place.address))}`,
-}));
+].map((place) => {
+  const visit = visitDetails[place.id];
+  if (!visit) throw new Error(`Missing visit details for ${place.slug}`);
+  const imageUrl = (id: number) => `${source}/image/${id}/`;
+  const mapQuery = encodeURIComponent(`${place.name} ${place.address}`);
+  return {
+    ...place,
+    visit,
+    guide: `${source}/zh-tw/attraction/details/${place.id}`,
+    image: imageUrl(place.photo),
+    gallery: (supplementaryPhotos[place.id] ?? []).map(imageUrl),
+    map: `https://www.google.com/maps/search/?api=1&query=${mapQuery}`,
+    coordinateMap: place.pin
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.pin)}`
+      : null,
+  };
+});

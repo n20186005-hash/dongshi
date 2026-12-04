@@ -6,7 +6,20 @@ import SourcesSection from '../components/SourcesSection.astro';
 import WeeklyForecast from '../components/WeeklyForecast.astro';
 import TideSection from '../components/TideSection.astro';
 import { SITE, PHOTOS, STATUS, ENTITY } from '../data/site';
+import { nearby } from '../data/nearby';
 import { getServerWeather, buildWeatherFields, formatUpdated } from '../lib/weather';
+
+const nearbyHighlights = [
+  'aogu-wetland',
+  'zhounan-salt-field',
+  'puzi-embroidery-museum',
+  'chenglong-wetland',
+  'jingzaijiao-salt-fields',
+].map((slug) => {
+  const place = nearby.find((item) => item.slug === slug);
+  if (!place) throw new Error(`Missing homepage attraction: ${slug}`);
+  return place;
+});
 
 const homeWeather = await getServerWeather();
 const homeFields = homeWeather ? buildWeatherFields(homeWeather) : null;
@@ -543,7 +556,17 @@ const jsonLd = [
 
   <!-- 資料來源與查核（E-E-A-T） -->
   <SourcesSection />
-  <section class="mx-auto max-w-6xl px-4 py-6">
-    <a href="/nearby/" class="font-semibold underline">東石漁人碼頭周邊景點</a>
+  <section class="mx-auto max-w-6xl px-4 py-10" aria-labelledby="home-nearby">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <h2 id="home-nearby" class="text-2xl font-bold">周邊遊覽</h2>
+      <a href="/nearby/" class="font-semibold text-harbor underline">查看全部周邊景點</a>
+    </div>
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {nearbyHighlights.map((place) => (
+        <li class="rounded-xl bg-white p-4 shadow-sm">
+          <a href={`/nearby/${place.slug}/`} class="font-semibold text-harbor underline">{place.name}</a>
+        </li>
+      ))}
+    </ul>
   </section>
 </Base>
